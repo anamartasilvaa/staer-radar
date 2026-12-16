@@ -1,0 +1,20 @@
+# Configuração do Render (alojamento grátis): o site fica online 24 h por dia
+services:
+  - type: web
+    name: staer-radar
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/status
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: POLL_INTERVAL
+        value: "5"
+      - key: DB_PATH
+        value: /tmp/staer_real.db
+      - key: DUMP1090_URL
+        value: https://ads-b.jcboliveira.xyz/dump1090/data/aircraft.json
+      - key: OPENAIP_KEY
+        sync: false

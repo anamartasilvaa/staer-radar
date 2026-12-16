@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt" data-theme="rosa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>STAER · Radar Modo S</title>
+  <meta name="theme-color" content="#ff4fa3">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="importmap">{ "imports": { "three": "/static/vendor/three/three.module.min.js", "three/addons/": "/static/vendor/three/addons/" } }</script>
+</head>
+<body>
+
+<!-- ===================== CABEÇALHO ===================== -->
+<header id="top">
+  <div class="clouds" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="flyby" aria-hidden="true">✈</div>
+
+  <button id="toggleSide" class="icon-btn" title="Painel lateral">☰</button>
+  <div class="logo">
+    <div class="logo-radar"><i></i></div>
+    <div>
+      <h1>STAER <b>Radar</b></h1>
+      <small>Modo S · ADS-B · 1090 MHz</small>
+    </div>
+  </div>
+
+  <div class="search">
+    <span>🔎</span>
+    <input id="fQ" placeholder="Procurar voo, hex ou matrícula…  ( / )" autocomplete="off">
+  </div>
+
+  <div class="live-chips">
+    <div class="chip-live"><span class="pulse-dot"></span><b id="stCount">0</b> no ar</div>
+    <div class="chip-live" title="Aeronaves com posição ADS-B">📡 <b id="stPos">0</b></div>
+    <div class="chip-live hide-sm" id="stTime">--:--:--</div>
+  </div>
+
+  <div class="actions">
+    <button class="pill-btn pill-3d" id="btn3dTop" title="Ver o espaço aéreo em 3D">🧊 <span>Vista 3D</span></button>
+    <button class="pill-btn" id="btnTour" title="Modo apresentação: visita os aviões um a um">🎬 <span>Tour</span></button>
+    <button class="pill-btn" id="btnReplay" title="Máquina do tempo">⏪ <span>Replay</span></button>
+    <button class="icon-btn" id="btnSound" title="Sons ligados/desligados">🔈</button>
+    <button class="icon-btn" id="btnTheme" title="Mudar tema">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== PAINEL LATERAL ===================== -->
+  <aside id="side">
+    <nav class="tabs">
+      <button data-tab="voos" class="on">✈️ Voos</button>
+      <button data-tab="painel">📊 Painel</button>
+      <button data-tab="caderneta">🏅 Caderneta <em id="badgeCount">0</em></button>
+    </nav>
+
+    <!-- ---------- VOOS ---------- -->
+    <section class="tab-page on" data-page="voos">
+      <details class="filters" open>
+        <summary>🎀 Filtros <em id="filterCount"></em></summary>
+        <label class="lbl">Destino</label>
+        <div class="row">
+          <input id="fDest" list="destList" placeholder="ex: LPPR">
+          <input id="fOrig" list="origList" placeholder="origem: LIS">
+        </div>
+        <div id="destChips" class="chips"></div>
+        <datalist id="destList"></datalist><datalist id="origList"></datalist>
+
+        <label class="lbl">Altitude (pés) <span id="altLbl" class="muted">0 – 45 000</span></label>
+        <div class="dual">
+          <input type="range" id="fAltMin" min="0" max="45000" step="1000" value="0">
+          <input type="range" id="fAltMax" min="0" max="45000" step="1000" value="45000">
+        </div>
+
+        <label class="lbl">Espaço aéreo: raio ao radar <span id="radLbl" class="muted">sem limite</span></label>
+        <input type="range" id="fRadius" min="0" max="400" step="10" value="0">
+
+        <div class="row">
+          <input id="fCountry" placeholder="País de registo">
+        </div>
+        <div class="toggles">
+          <label class="sw"><input type="checkbox" id="fPos" checked><i></i> Só com posição</label>
+          <label class="sw"><input type="checkbox" id="fGround"><i></i> Esconder no solo</label>
+          <label class="sw"><input type="checkbox" id="fEmerg"><i></i> Só emergências</label>
+        </div>
+        <button id="btnClear" class="ghost">Limpar filtros</button>
+      </details>
+
+      <div class="list-head">
+        <span>Aeronaves <small id="listCount"></small></span>
+        <select id="sortBy">
+          <option value="dist">↕ distância</option>
+          <option value="alt">↕ altitude</option>
+          <option value="gs">↕ velocidade</option>
+          <option value="flight">↕ callsign</option>
+        </select>
+      </div>
+      <ul id="acList" class="ac-list"></ul>
+    </section>
+
+    <!-- ---------- PAINEL ---------- -->
+    <section class="tab-page" data-page="painel">
+      <div class="kpis">
+        <div class="kpi"><b data-count="kNow">0</b><span>no ar agora</span></div>
+        <div class="kpi"><b data-count="kAdsb">0</b><span>com ADS-B</span></div>
+        <div class="kpi"><b data-count="kModeS">0</b><span>só Modo S</span></div>
+        <div class="kpi"><b data-count="k24">0</b><span>vistos em 24 h</span></div>
+      </div>
+
+      <h3>🏆 Recordes do momento</h3>
+      <div id="records" class="records"></div>
+
+      <h3>☁️ A que altitude andam?</h3>
+      <div id="hist" class="hist"></div>
+
+      <h3>🌍 De onde vêm (24 h)</h3>
+      <div id="countries" class="bars"></div>
+
+      <h3>🌦️ Tempo nos aeroportos (METAR)</h3>
+      <div id="meteo" class="meteo"><p class="muted">A carregar…</p></div>
+      <p class="muted" style="font-size:11px">Fonte: NOAA Aviation Weather Center · atualiza a cada 10 min</p>
+
+      <h3>📡 Alcance do radar</h3>
+      <p class="muted" id="rangeTxt">–</p>
+      <label class="sw"><input type="checkbox" id="lCoverage"><i></i> Mostrar cobertura e obstruções no mapa</label>
+    </section>
+
+    <!-- ---------- CADERNETA ---------- -->
+    <section class="tab-page" data-page="caderneta">
+      <div class="cad-head">
+        <div>
+          <h3>A tua caderneta de spotter</h3>
+          <p class="muted">Desbloqueia autocolantes ao observar aviões especiais. Fica guardada neste browser.</p>
+        </div>
+        <div class="ring" id="cadRing"><span id="cadPct">0%</span></div>
+      </div>
+      <div id="badges" class="badges"></div>
+      <h3>🗺️ Países colecionados <small id="ctyCount" class="muted"></small></h3>
+      <div id="ctyCloud" class="cloud"></div>
+      <button id="btnResetCad" class="ghost small">Recomeçar caderneta</button>
+    </section>
+  </aside>
+
+  <!-- ===================== MAPA ===================== -->
+  <div id="mapWrap">
+    <div id="map"></div>
+
+    <!-- fonte dos dados: recetor local ou rede ADS-B mundial -->
+    <div class="src-switch" id="srcSwitch" role="tablist" aria-label="Fonte dos dados">
+      <button data-src="prof" title="Dados do recetor local (antena dump1090)">📡 <span>Local</span></button>
+      <button data-src="rede" title="Rede ADS-B mundial (adsb.lol): milhares de recetores, muito mais aviões">🌍 <span>Rede mundial</span></button>
+      <i class="src-knob"></i>
+    </div>
+    <div class="src-info" id="srcInfo"></div>
+
+    <div class="map-tools">
+      <button class="tool" id="btnLayers" title="Camadas do mapa"><svg class="ico-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8.5 12 14l10-5.5L12 3Z"/><path d="m2 12.5 10 5.5 10-5.5"/><path d="m2 16.5 10 5.5 10-5.5"/></svg></button>
+      <button class="tool tool-3d" id="btn3d" title="Vista 3D do espaço aéreo">3D</button>
+      <button class="tool" id="btnHome" title="Centrar no radar">🏠</button>
+    </div>
+
+    <!-- painel de camadas (abre no botão 🗂️) -->
+    <div id="layersPanel" class="layers-panel hidden">
+      <div class="lp-head"><b><svg class="ico-layers small" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8.5 12 14l10-5.5L12 3Z"/><path d="m2 12.5 10 5.5 10-5.5"/><path d="m2 16.5 10 5.5 10-5.5"/></svg> Camadas do mapa</b><button id="lpClose" class="lp-x" title="Fechar">✕</button></div>
+
+      <div class="lp-sec">Mapa base</div>
+      <div class="lp-bases">
+        <button data-base="0"><span>🌸</span>Rosa</button>
+        <button data-base="1"><span>🛰️</span>Satélite</button>
+        <button data-base="2"><span>🌑</span>Escuro</button>
+        <button data-base="3"><span>⛰️</span>Relevo</button>
+      </div>
+
+      <div class="lp-sec">Radar e aviões</div>
+      <button class="lrow" id="lRadar"><span class="ic">📡</span><span class="tx">Varrimento do radar</span><i></i></button>
+      <button class="lrow" id="lRings"><span class="ic">◎</span><span class="tx">Anéis de distância</span><i></i></button>
+      <button class="lrow" id="lLabels"><span class="ic">Aa</span><span class="tx">Etiquetas dos voos</span><i></i></button>
+      <button class="lrow" id="lLivery"><span class="ic">🎨</span><span class="tx">Cores das companhias <small>desligado = cor pela altitude</small></span><i></i></button>
+      <button class="lrow" id="lTrails"><span class="ic">〰</span><span class="tx">Rastos curtos</span><i></i></button>
+
+      <div class="lp-sec">Rotas e espaço aéreo</div>
+      <button class="lrow" id="lCorr"><span class="ic">🛣️</span><span class="tx">Corredores observados <small>últimas 6 h</small></span><i></i></button>
+      <button class="lrow" id="lAip"><span class="ic">🗺️</span><span class="tx">Espaço aéreo e aerovias <small>openAIP</small></span><i></i></button>
+
+      <div class="lp-sec">Meteorologia</div>
+      <button class="lrow" id="lRain"><span class="ic">🌧️</span><span class="tx">Radar de chuva <small>RainViewer</small></span><i></i></button>
+      <button class="lrow" id="lNight"><span class="ic">🌗</span><span class="tx">Dia / noite</span><i></i></button>
+
+      <button class="lp-clean" id="btnClean">🧹 Limpar rastos e corredores</button>
+    </div>
+
+    <div id="legend">
+      <div class="grad"></div>
+      <div class="ticks"><span>0</span><span>10k</span><span>20k</span><span>30k</span><span>40k ft</span></div>
+    </div>
+
+    <!-- cartão de detalhe -->
+    <div id="card" class="card hidden"></div>
+
+    <!-- barra da máquina do tempo -->
+    <div id="replayBar" class="replay hidden">
+      <button id="rpPlay" class="round">▶</button>
+      <div class="rp-mid">
+        <div class="rp-top"><b>⏪ Máquina do tempo</b> <span id="rpTime">--:--</span></div>
+        <input type="range" id="rpSlider" min="0" max="1000" value="0">
+      </div>
+      <select id="rpSpeed">
+        <option value="10">x10</option>
+        <option value="30" selected>x30</option>
+        <option value="60">x60</option>
+      </select>
+      <select id="rpMin">
+        <option value="15">15 min</option>
+        <option value="30" selected>30 min</option>
+        <option value="60">1 h</option>
+      </select>
+      <button id="rpClose" class="round ghost">✕</button>
+    </div>
+
+    <div id="tourBadge" class="tour-badge hidden">🎬 Modo apresentação · <span id="tourName"></span> <button id="tourStop">parar</button></div>
+  </div>
+</main>
+
+<div id="toasts"></div>
+<canvas id="confetti"></canvas>
+
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script src="/static/liveries.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
