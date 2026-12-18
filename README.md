@@ -1,7 +1,7 @@
 # STAER Radar – Modo S / ADS-B
 
 Recolha, tratamento e visualização de dados de radar secundário Modo S / ADS-B
-(ISEP · LETI · STAER). Autora: Ana Marta Silva.
+(ISEP · LETI · STAER). 
 
 - `app.py` – servidor web (Flask) + API REST; arranca o coletor (`collector.py`)
 - `fontes.py` – fonte "Local" (recetor dump1090) e "Rede mundial" (adsb.lol)
