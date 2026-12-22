@@ -297,7 +297,7 @@
   function legenda(tudo) {
     const eu = C.modo === "eu", cor = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
     const h = (tudo ? "<b>O céu todo, como se vê deitado de costas no chão</b><p>O centro é por cima da cabeça. A borda é o horizonte.</p>"
-      : `<b>${eu ? (C.bussola ? "Direção atual: " : "Vista para ") : "Vista da antena para "}${ponto(C.az)}</b><p>${eu ? "O avião com o círculo é o que está " + (C.titulo || "mais perto deste local") + ". " : ""}<span${eu ? ' class="ceu-longe"' : ""}>Quanto mais longe está um avião, mais perto do chão parece.</span></p>`)
+      : `<b>${eu ? (C.bussola ? "Estás virado para " : "Vista para ") : "Vista da antena para "}${ponto(C.az)}</b><p>${eu ? "O avião com o círculo é o que está " + (C.titulo || "mais perto de ti") + ". " : ""}<span${eu ? ' class="ceu-longe"' : ""}>Quanto mais longe está um avião, mais perto do chão parece.</span></p>`)
       + (eu ? "" : `<p class="ceu-cores">${cor(AMARELO, "a antena ouve")}${cor(CINZA, "está no ar, mas a antena não ouve")}</p>`);
     const bt = $("ceu").querySelector(".ceu-segue"), t = !eu || !temBussola() ? "" : C.bussola ? "Parar de rodar com o telemóvel" : "Rodar com o telemóvel";
     if (bt.textContent !== t) { bt.textContent = t; bt.classList.toggle("hidden", !t); }
@@ -414,8 +414,8 @@
     const min = Math.hypot(x + vx * t, y + vy * t);
     if (t < 20) return "Está a afastar-se.";
     if (t > 1200) return "Está a aproximar-se.";
-    if (min > v.km * 0.9) return "Está agora no ponto mais perto deste local.";
-    return `Se mantiver o rumo, passa a ${nf(min)} km deste local daqui a <b>${t < 60 ? "menos de 1" : nf(t / 60)} min</b>.`;
+    if (min > v.km * 0.9) return "Está agora no ponto mais perto de ti.";
+    return `Se mantiver o rumo, passa a ${nf(min)} km de ti daqui a <b>${t < 60 ? "menos de 1" : nf(t / 60)} min</b>.`;
   }
   const linha = (v) => `<button class="ceu-li${v.a.hex === C.sel ? " sel" : ""}${C.modo === "antena" && v.a.ouvido === 0 ? " mudo" : ""}" data-hex="${esc(v.a.hex)}"><b>${esc(nome(v.a))}</b><span>${ponto(v.az)}</span><em>${nf(v.reta)} km</em></button>`;
   function cartao(v, titulo) {
@@ -457,8 +457,8 @@
     if (!C.pronta) h += `<p class="muted">A ler os aviões que estão no ar…</p>`;
     else if (eu) {
       const cima = porCima(l), v = principal(l);
-      C.titulo = !v || v === cima ? "por cima deste local" : esc1 ? "escolhido" : "mais perto deste local";
-      h += v ? cartao(v, esc1 && v !== cima ? "Avião escolhido" : v === cima ? "Por cima deste local agora" : `Mais perto deste local${cima ? "" : ". Por cima não há nenhum"}`) : `<p>Não há aviões a menos de ${ALCANCE_KM} km deste local.</p>`;
+      C.titulo = !v || v === cima ? "por cima de ti" : esc1 ? "escolhido" : "mais perto de ti";
+      h += v ? cartao(v, esc1 && v !== cima ? "Avião escolhido" : v === cima ? "Por cima de ti agora" : `Mais perto de ti${cima ? "" : ". Por cima não há nenhum"}`) : `<p>Não há aviões a menos de ${ALCANCE_KM} km de ti.</p>`;
       const so = sol(C.eu);
       if (!C.bussola) h += `<p>${temBussola() ? "O botão <b>Rodar com o telemóvel</b> faz a vista acompanhar o movimento." : "O computador não tem bússola: a direção escolhe-se nos botões por baixo do céu."}${so.el > 3 ? ` Para orientação, o Sol está agora a <b>${ponto(so.az)}</b>.` : ""}</p>`;
       const p = C.eu.precisao;
@@ -471,7 +471,7 @@
       if (C.perdas.length) h += `<h4>A antena acabou de perder</h4>${C.perdas.map((p) => `<button class="ceu-li" data-hex="${esc(p.hex)}"><b>${esc(p.nome)}</b><span>${ponto(p.az)}</span><em>${hora(p.ts, false)}</em></button>`).join("")}`;
       h += porque();
     }
-    if (C.pronta && l.length) h += `<h4>Mais perto ${eu ? "deste local" : "da antena"}</h4>${l.slice(0, 5).map(linha).join("")}`;
+    if (C.pronta && l.length) h += `<h4>Mais perto ${eu ? "de ti" : "da antena"}</h4>${l.slice(0, 5).map(linha).join("")}`;
     if (h !== htmlAntes) { htmlAntes = h; const y = caixa.scrollTop; caixa.innerHTML = h; caixa.scrollTop = y;
       const det = caixa.querySelector("details"); if (det) det.ontoggle = () => { C.porque = det.open; }; }
   }
