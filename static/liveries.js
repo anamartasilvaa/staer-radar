@@ -2,8 +2,8 @@
    STAER Radar – cores das companhias aéreas ("liveries")
    Cada companhia é identificada pelos 3 primeiros caracteres do indicativo de
    chamada (código ICAO da companhia: TAP1234 -> TAP, RYR12AB -> RYR).
-   As cores são uma aproximação do esquema de pintura de cada companhia
-   (só cores e nome – sem logótipos).
+   As cores são uma aproximação do esquema de pintura de cada companhia. Servem para o
+   mapa, a lista, o desenho e os modelos 3D sem pintura verdadeira (ver pinturas.js).
      f = fuselagem   t = cauda (cor principal)   a = cor de destaque
      b = barriga (opcional)   e = motores (opcional, por omissão = a)
    ============================================================================= */
@@ -31,7 +31,7 @@ const LIVERIES = (() => {
   add("EXS", { n: "Jet2", f: "#ffffff", t: "#e4002b", a: "#ffffff", e: "#e4002b" });
   add("PGT", { n: "Pegasus", f: "#ffffff", t: "#fdc300", a: "#e3001b" });
   add("MAC ABY", { n: "Air Arabia", f: "#ffffff", t: "#e31837", a: "#8c8c8c" });
-  add("LDM", { n: "Lauda", f: "#ffffff", t: "#d0021b", a: "#1d1d1b" });
+  add("LDM LDA", { n: "Lauda", f: "#ffffff", t: "#d0021b", a: "#1d1d1b" });
   add("LVL", { n: "Level", f: "#ffffff", t: "#3a3a3a", a: "#e2001a" });
   // ---- Espanha
   add("IBE IBS ANE", { n: "Iberia", f: "#ffffff", t: "#d7192d", a: "#ffcc00", e: "#d7192d" });
@@ -42,7 +42,7 @@ const LIVERIES = (() => {
   // ---- Europa
   add("DLH", { n: "Lufthansa", f: "#ffffff", t: "#05164d", a: "#ffad00", e: "#05164d" });
   add("BAW SHT", { n: "British Airways", f: "#ffffff", t: "#1b3f8b", a: "#e4002b", b: "#1b3f8b", e: "#c0c8d0" });
-  add("KLM", { n: "KLM", f: "#00a1de", t: "#00a1de", a: "#003d7d", b: "#ffffff" });
+  add("KLM", { n: "KLM", f: "#00a1de", t: "#ffffff", a: "#00a1de", b: "#ffffff", e: "#ffffff" });
   add("AFR", { n: "Air France", f: "#ffffff", t: "#002157", a: "#e4002b" });
   add("SWR", { n: "Swiss", f: "#ffffff", t: "#e2001a", a: "#ffffff", e: "#e2001a" });
   add("EDW", { n: "Edelweiss", f: "#ffffff", t: "#c8102e", a: "#ffd100" });
@@ -53,7 +53,7 @@ const LIVERIES = (() => {
   add("TOM TUI JAF TFL", { n: "TUI", f: "#ffffff", t: "#70cbf4", a: "#d40e14" });
   add("SAS", { n: "SAS", f: "#ffffff", t: "#000f5c", a: "#c8c8c8" });
   add("FIN", { n: "Finnair", f: "#ffffff", t: "#0b1560", a: "#0b1560" });
-  add("ITY", { n: "ITA Airways", f: "#ffffff", t: "#003a70", a: "#00a8e0" });
+  add("ITY", { n: "ITA Airways", f: "#1166b5", t: "#1166b5", a: "#ffffff" });
   add("LOT", { n: "LOT", f: "#ffffff", t: "#11397e", a: "#11397e" });
   add("AEE", { n: "Aegean", f: "#ffffff", t: "#0f3f81", a: "#7ab6e6" });
   add("THY", { n: "Turkish Airlines", f: "#ffffff", t: "#c8102e", a: "#c8102e" });
@@ -75,8 +75,8 @@ const LIVERIES = (() => {
   add("GLO", { n: "Gol", f: "#ffffff", t: "#ff6600", a: "#9e9e9e" });
   add("AVA", { n: "Avianca", f: "#ffffff", t: "#da291c", a: "#da291c" });
   // ---- carga e executiva
-  add("FDX", { n: "FedEx", f: "#4d148c", t: "#4d148c", a: "#ff6600", b: "#ffffff", e: "#ffffff" });
-  add("UPS", { n: "UPS", f: "#351c15", t: "#351c15", a: "#ffb500" });
+  add("FDX", { n: "FedEx", f: "#ffffff", t: "#4d148c", a: "#ff6600", e: "#ffffff" });
+  add("UPS", { n: "UPS", f: "#ffffff", t: "#351c15", a: "#ffb500" });
   add("DHK BCS DHL", { n: "DHL", f: "#ffcc00", t: "#ffcc00", a: "#d40511" });
   add("CLX", { n: "Cargolux", f: "#ffffff", t: "#1d3f7a", a: "#e2001a" });
   add("NJE", { n: "NetJets", f: "#ffffff", t: "#1b2a41", a: "#8a96a3" });
@@ -94,27 +94,31 @@ function liveryOf(a) {
   if (code && LIVERIES[code]) return { code, known: true, ...LIVERIES[code] };
   if (code) {   // companhia sem cores conhecidas: cor gerada a partir do código (sempre a mesma)
     const h = _hue(code);
-    return { code, known: false, n: a.airline || code, f: "#ffffff", t: `hsl(${h} 68% 46%)`, a: `hsl(${(h + 150) % 360} 60% 45%)` };
+    return { code, known: false, n: a.airline || code, f: "#ffffff", t: `hsl(${h}, 68%, 46%)`, a: `hsl(${(h + 150) % 360}, 60%, 45%)` };
   }
   // aviação geral / privados (indicativo = matrícula)
   return { code: null, known: false, n: a.owner || "Aviação geral", f: "#ffffff", t: "#ff4fa3", a: "#b46cff" };
 }
 
 // --- tipo de avião (pelo código ICAO do tipo e pela categoria ADS-B)
+// códigos ICAO de helicópteros (lista exata: com prefixos, planadores como o AS31 passavam por helicópteros)
+const HELIS = new Set(("A002 A109 A119 A129 A139 A149 A169 A189 ALO2 ALO3 AS32 AS3B AS50 AS55 AS65 B06 B06T B105 B150 B212 B214 B222 B230 B407 B412 B427 B429 B430 B47G B47J B505 BK17 BSTP CDUS " +
+  "EC20 EC25 EC30 EC35 EC45 EC55 EC75 EH10 EN28 EN48 EXPL EXEJ G2CA GAZL H1 H12T H160 H2 H269 H43A H46 H47 H500 H53 H53S H60 H64 HUCO KA26 KA27 KA32 KA50 KA52 KA62 KMAX LAMA LYNX MD52 MD60 MI2 MI8 MI24 MI26 MI28 MI38 " +
+  "NH90 OH1 PUMA R22 R44 R66 RVAL S274 S330 S51 S55P S55T S58P S58T S61 S61R S62 S64 S65 S76 S92 SCOR SUCO TIGR UH1 UH1Y UH12 V500 W3 WASP WZ10").split(" "));
 function planeClass(a) {
   const t = (a.icao_type || "").toUpperCase(), c = a.category || "";
-  if (c === "A7" || /^(EC\d|H1\d|H6\d|AS3|AS5|A1[0-9]{2}$|A13|A16|B06|B407|R22|R44|S76|AW1|EH10|NH90)/.test(t)) return "heli";
+  if (HELIS.has(t) || (!t && c === "A7")) return "heli";
   if (/^(A38|B74|A34|A124|AN22|B52)/.test(t)) return "heavy";
   if (/^(A30|A310|A33|A35|B76|B77|B78|MD11|DC10|IL96|A3ST|BLCF|A400|C17|KC)/.test(t)) return "wide";
   if (/^(AT4|AT7|DH8|DHC|SF34|JS4|B190|D328|SB20|C295|CN35)/.test(t)) return "prop";
   if (/^(E1[79]|E29|E75|CRJ|E135|E145|RJ|F70|F100|BCS)/.test(t)) return "regional";
   if (/^(C1|C2|P28|PA|SR2|DA4|DA2|DA6|BE|TB|M20|PC12|C25|C5|C6|LJ|GLF|GL|CL3|CL6|FA|E55|E50|PC24|H25|ULAC|GLID|TBM|P46)/.test(t) || c === "A1" || c === "B1") return "small";
-  if (c === "A5") return "heavy";
+  if (c === "A5") return "wide";      // sem o tipo, "pesado" costuma ser um bimotor de fuselagem larga
   return "narrow";
 }
-const CLASS_SIZE = { heavy: 38, wide: 34, narrow: 30, regional: 27, prop: 27, small: 23, heli: 26 };
+const CLASS_SIZE = { heavy: 50, wide: 46, narrow: 40, regional: 36, prop: 36, small: 31, heli: 35 };
 const CLASS_NAME = { heavy: "quadrimotor de longo curso", wide: "fuselagem larga", narrow: "corredor único", regional: "jato regional",
-  prop: "turbo-hélice", small: "avião ligeiro / executivo", heli: "helicóptero" };
+  prop: "turbo-hélice", small: "avioneta / avião executivo", heli: "helicóptero" };
 
 // --- texto legível sobre uma cor
 function isDark(col) {
@@ -125,51 +129,50 @@ function isDark(col) {
 }
 
 /* ---------------------------------------------------------------- vista de cima (mapa)
-   Peças com classes para se poderem pintar sem recriar o ícone:
-   .w = asas e estabilizadores   .fu = fuselagem   .en = motores   .tl = cauda vista de cima */
-function planeTopSvg(cls) {
-  if (cls === "heli") {
-    return `<svg viewBox="0 0 24 24">
-      <path class="w" d="M11.3 13h1.4v8.2h-1.4z"/><path class="w" d="M9.4 20.2h5.2v1.3H9.4z"/>
-      <ellipse class="fu" cx="12" cy="9.5" rx="3.2" ry="4.6" stroke-width=".8"/>
-      <circle class="en" cx="12" cy="9" r="9.6" fill="none" stroke-width="1" opacity=".55"/>
-      <path class="tl" d="M2.6 8.4 21.4 9.6M12 0v18" stroke-width="1.1" fill="none"/></svg>`;
-  }
-  const four = cls === "heavy", prop = cls === "prop", small = cls === "small";
-  const wings = small
-    ? "M11 9.2 2.4 10.4v2l8.6-.2zM13 9.2l8.6 1.2v2l-8.6-.2z"
-    : prop
-      ? "M10.9 9.4 2 10.6v2.1l8.9-.7zM13.1 9.4l8.9 1.2v2.1l-8.9-.7z"
-      : "M10.8 9 2.2 14.1v1.9l8.6-2.7zM13.2 9l8.6 5.1v1.9l-8.6-2.7z";
-  const stab = "M10.9 18.3 7.7 20.5v1.4l3.2-.9zM13.1 18.3l3.2 2.2v1.4l-3.2-.9z";
-  const eng = small ? "" : prop
-    ? `<rect class="en" x="5.3" y="8.6" width="1.6" height="3.6" rx=".7"/><rect class="en" x="17.1" y="8.6" width="1.6" height="3.6" rx=".7"/>`
-    : four
-      ? `<rect class="en" x="5" y="12.3" width="1.4" height="3" rx=".6"/><rect class="en" x="7.9" y="10.8" width="1.4" height="3" rx=".6"/>
-         <rect class="en" x="14.7" y="10.8" width="1.4" height="3" rx=".6"/><rect class="en" x="17.6" y="12.3" width="1.4" height="3" rx=".6"/>`
-      : `<rect class="en" x="7" y="11.2" width="1.5" height="3.2" rx=".7"/><rect class="en" x="15.5" y="11.2" width="1.5" height="3.2" rx=".7"/>`;
-  return `<svg viewBox="0 0 24 24">
-    <path class="w" d="${wings}"/><path class="w" d="${stab}"/>${eng}
-    <path class="fu" d="M12 1.2c.9 0 1.45.8 1.45 1.9V20.3c0 1-.6 1.7-1.45 1.7s-1.45-.7-1.45-1.7V3.1c0-1.1.55-1.9 1.45-1.9z" stroke-width=".55"/>
-    <path class="tl" d="M11.55 16.2h.9v5.4h-.9z"/></svg>`;
+   Cada ícone é desenhado duas vezes: por baixo (.ol) com um traço grosso escuro, que faz o
+   contorno da silhueta toda, e por cima (.ft) com as cores. Classes das peças pintadas:
+   .w = asas e estabilizadores   .fu = fuselagem   .en = motores   .tl = cauda */
+const TOP_FUS = "M16 1.2c1.3 0 2.1 1.7 2.1 4V25.4c0 2.6-.9 5-2.1 5.4-1.2-.4-2.1-2.8-2.1-5.4V5.2c0-2.3.8-4 2.1-4z";
+const TOP_STAB = "M14.3 24.2 9.4 27.9v1.9l5.4-1.5zM17.7 24.2l4.9 3.7v1.9l-5.4-1.5z";
+const rr = (x, y, w, h) => `<rect class="en" x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}"/>`;
+const pair = (x, y, w, h) => rr(x, y, w, h) + rr(32 - x - w, y, w, h);
+function topParts(cls) {
+  if (cls === "heli") return `<path class="w" d="M15 17h2v12h-2zM12 27.4h8v1.8h-8z"/><ellipse class="fu" cx="16" cy="13" rx="4.3" ry="6.6"/>
+    <path class="w" d="M4.2 2.6 16 12.4 27.8 2.6l1.4 1.5L17.6 14l11.6 9.9-1.4 1.5L16 15.6 4.2 25.4l-1.4-1.5L14.4 14 2.8 4.1z"/>`;
+  if (cls === "small") return `<path class="w" d="M14.6 10.2 1.8 11.4v3.5l12.8.9zM17.4 10.2l12.8 1.2v3.5l-12.8.9z"/><path class="w" d="M15 24.6l-5 1v2.2l5 .5zM17 24.6l5 1v2.2l-5 .5z"/>
+    <path class="fu" d="M16 4c1.4 0 2 1.4 2 3.4l-.5 11-.8 9.6c-.1.9-1.3.9-1.4 0l-.8-9.6-.5-11C14 5.4 14.6 4 16 4z"/><rect class="en" x="11.8" y="3" width="8.4" height="1.2" rx=".6"/>`;
+  if (cls === "prop") return `${pair(8, 9.4, 2.2, 6)}<path class="w" d="M14.4 11.6 1.6 12.9v2.5l12.8.5zM17.6 11.6l12.8 1.3v2.5l-12.8.5z"/><path class="w" d="${TOP_STAB}"/><path class="fu" d="${TOP_FUS}"/><path class="tl" d="M15.4 23.4h1.2v6h-1.2z"/>`;
+  const eng = cls === "heavy" ? pair(5.4, 15.4, 2, 4.2) + pair(9.4, 12.2, 2, 4.2) : cls === "regional" ? pair(11.5, 20, 2, 4.6) : pair(8.5, 12.6, cls === "wide" ? 2.6 : 2.2, 4.8);
+  return `${eng}<path class="w" d="M14.2 11 1.4 20.2v2.4l12.8-4.2zM17.8 11l12.8 9.2v2.4l-12.8-4.2z"/><path class="w" d="${TOP_STAB}"/><path class="fu" d="${TOP_FUS}"/><path class="tl" d="M15.4 23h1.2v6.6h-1.2z"/>`;
 }
-// pinta o ícone: modo "companhia" (cores da pintura) ou "altitude" (cor pela altitude)
-function paintTop(svg, a, mode) {
-  const emerg = !!a.emergency;
-  const liv = liveryOf(a), alt = altColor(a.alt, a.on_ground);
-  // peças com fill="none" (rotor e pás do helicóptero) são pintadas no contorno
-  const set = (sel, col, stroke) => svg.querySelectorAll(sel).forEach((p) => {
-    if (p.getAttribute("fill") === "none") p.setAttribute("stroke", col);
-    else { p.setAttribute("fill", col); if (stroke) p.setAttribute("stroke", stroke); }
-  });
-  if (emerg) { set(".w", "#ff2e4d"); set(".fu", "#ff2e4d", "#fff"); set(".en", "#ffffff"); set(".tl", "#ffffff"); return; }
-  if (mode === "alt") { set(".w", alt); set(".fu", alt, "#fff"); set(".en", alt); set(".tl", "#ffffff"); return; }
-  set(".w", liv.t); set(".fu", liv.f, "rgba(40,20,40,.45)"); set(".en", liv.e || liv.a); set(".tl", liv.t);
+function planeTopSvg(cls) {
+  const p = topParts(cls);
+  return `<svg viewBox="-1.5 -1.5 35 35"><g class="ol">${p}</g><g class="ft">${p}</g></svg>`;
+}
+// cores do ícone: "vivo" (amarelo, o mais visível), "liv" (pintura da companhia) ou "alt" (altitude)
+const VIVO = "#ffc400", VIVO_SEL = "#ff1f7d", VIVO_GND = "#9aa3b2";
+function paintTop(svg, a, mode, sel) {
+  const set = (c, col) => svg.querySelectorAll(".ft " + c).forEach((p) => p.setAttribute("fill", col));
+  const all = (col, tail = col) => { set(".w", col); set(".fu", col); set(".en", col); set(".tl", tail); };
+  if (a.emergency) return all("#ff1f3d", "#ffffff");
+  if (sel) return all(VIVO_SEL);
+  if (mode === "alt") return all(altColor(a.alt, a.on_ground));
+  if (mode === "liv") { const l = liveryOf(a); set(".w", l.t); set(".fu", l.f); set(".en", l.e || l.a); set(".tl", l.t); return; }
+  all(a.on_ground ? VIVO_GND : VIVO);
 }
 
 /* ---------------------------------------------------------------- vista de perfil (cartão) */
 function planeSideSvg(a) {
   const liv = liveryOf(a), cls = planeClass(a);
+  if (cls === "heli") return `<svg class="side" viewBox="0 0 300 112" role="img" aria-label="Desenho de um helicóptero">
+    <ellipse cx="170" cy="106" rx="90" ry="4" fill="#4a1838" opacity=".12"/>
+    <path d="M128 46 22 40l-2 6 112 18z" fill="${liv.f}" stroke="rgba(40,20,40,.35)"/><path d="M30 42 14 16h12l20 26zM20 46l-6 16h8l12-14z" fill="${liv.t}" stroke="rgba(40,20,40,.35)"/>
+    <circle cx="20" cy="38" r="13" fill="none" stroke="#555" stroke-width="2" opacity=".5"/>
+    <path d="M122 44c6-12 22-16 50-16 34 0 62 18 70 38 3 10-8 18-28 18h-62c-18 0-32-12-34-24z" fill="${liv.f}" stroke="rgba(40,20,40,.35)"/>
+    <path d="M124 60c20 5 90 6 118 6-1 4-2 6-5 8H136c-6-4-10-9-12-14z" fill="${liv.a}"/>
+    <path d="M196 34c20 4 36 16 42 29h-34c-5 0-8-3-8-8zM160 36h28v20h-28z" fill="#2b3a55" opacity=".85"/>
+    <path d="M168 18h10v12h-10z" fill="#555"/><path d="M60 17h226" stroke="#555" stroke-width="4" stroke-linecap="round"/>
+    <path d="M150 84v12M210 84v12M130 97h108c6 0 8-3 9-6" fill="none" stroke="#555" stroke-width="3.5" stroke-linecap="round"/></svg>`;
   const id = "lv" + Math.random().toString(36).slice(2, 8);
   const body = "M55 40H240c26 0 46 10 52 20-6 12-24 20-48 20H78C56 80 38 66 18 48c8-6 22-8 37-8z";
   const fin = "M20 48 4 4h28l38 36z";
@@ -198,7 +201,7 @@ function planeSideSvg(a) {
     <g clip-path="url(#${id}f)"><path d="M0 26 80 14v7L0 33z" fill="${liv.a}"/></g>
     <g fill="#2b3a55" opacity=".8">${win}</g>
     <path d="M262 50 281 55l-2 4-19-2z" fill="#2b3a55"/>
-    <text x="165" y="70" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="11" fill="${textCol}" letter-spacing="1">${esc(name)}</text>
+    <text x="165" y="70" text-anchor="middle" font-family="Bricolage, Figtree, sans-serif" font-weight="700" font-size="11" fill="${textCol}" letter-spacing="1">${esc(name)}</text>
     ${cls === "heli" ? "" : `<path d="M116 70h70l-34 32h-14z" fill="#c9d0d8" stroke="rgba(0,0,0,.22)"/>`}
     ${engines}
     ${cls === "heli" ? `<path d="M60 22h220" stroke="#555" stroke-width="3" stroke-linecap="round"/><path d="M168 22v18" stroke="#555" stroke-width="4"/>` : ""}

@@ -4,101 +4,140 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>STAER · Radar Modo S</title>
-  <meta name="theme-color" content="#ff4fa3">
+  <meta name="theme-color" content="#f38fb4">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/static/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/ceu.css"><!-- CEU -->
+  <link rel="stylesheet" href="/static/antena.css"><!-- ANTENA -->
   <script type="importmap">{ "imports": { "three": "/static/vendor/three/three.module.min.js", "three/addons/": "/static/vendor/three/addons/" } }</script>
 </head>
 <body>
 
 <!-- ===================== CABEÇALHO ===================== -->
 <header id="top">
-  <div class="clouds" aria-hidden="true"><span></span><span></span><span></span></div>
-  <div class="flyby" aria-hidden="true">✈</div>
+  <div class="clouds" aria-hidden="true"><i></i><i></i></div>
 
-  <button id="toggleSide" class="icon-btn" title="Painel lateral">☰</button>
+  <button id="toggleSide" class="btn btn-flat" title="Mostrar ou esconder a lista de voos"><svg class="i" aria-hidden="true"><use href="#i-panel-left"/></svg><span>Lista</span></button>
   <div class="logo">
-    <div class="logo-radar"><i></i></div>
+    <svg class="marca" viewBox="0 0 44 36" aria-hidden="true">
+      <path class="onda" d="M22 21 34.500 5.600M14.300 13.300A11 11 0 0 1 29.700 13.300M9.300 8.300a18 18 0 0 1 19-4.200"/>
+      <path class="nuvem" d="M10.500 33.500a7 7 0 0 1-.7-14 9 9 0 0 1 17-2.300 6.800 6.800 0 0 1 8.700 5.100 5.700 5.700 0 0 1-.9 11.200z"/>
+    </svg>
     <div>
-      <h1>STAER <b>Radar</b></h1>
-      <small>Modo S · ADS-B · 1090 MHz</small>
+      <h1>STAER Radar</h1>
+      <small>ADS-B e Modo S em 1090 MHz</small>
     </div>
   </div>
 
-  <div class="search">
-    <span>🔎</span>
-    <input id="fQ" placeholder="Procurar voo, hex ou matrícula…  ( / )" autocomplete="off">
-  </div>
+  <label class="search">
+    <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="fQ" placeholder="Procurar voo ou matrícula" aria-label="Procurar voo ou matrícula" autocomplete="off">
+  </label>
 
   <div class="live-chips">
-    <div class="chip-live"><span class="pulse-dot"></span><b id="stCount">0</b> no ar</div>
-    <div class="chip-live" title="Aeronaves com posição ADS-B">📡 <b id="stPos">0</b></div>
-    <div class="chip-live hide-sm" id="stTime">--:--:--</div>
+    <div class="chip-live" title="Aviões visíveis agora"><b id="stCount">0</b> <span id="stDe"></span> aviões</div>
+    <div class="chip-live hide-sm" id="stTime" title="Estado do servidor"><span class="pulse-dot"></span><span id="stServer">A ligar…</span></div>
   </div>
 
   <div class="actions">
-    <button class="pill-btn pill-3d" id="btn3dTop" title="Ver o espaço aéreo em 3D">🧊 <span>Vista 3D</span></button>
-    <button class="pill-btn" id="btnTour" title="Modo apresentação: visita os aviões um a um">🎬 <span>Tour</span></button>
-    <button class="pill-btn" id="btnReplay" title="Máquina do tempo">⏪ <span>Replay</span></button>
-    <button class="icon-btn" id="btnSound" title="Sons ligados/desligados">🔈</button>
-    <button class="icon-btn" id="btnTheme" title="Mudar tema">🌙</button>
+    <button class="btn btn-main" id="btn3dTop"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg><span>Ver em 3D</span></button>
+    <button class="btn btn-flat" id="btnMore" aria-expanded="false" title="Mais opções"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>Mais</span></button>
   </div>
 </header>
+
+<!-- menu "Mais": o que se usa menos -->
+<div id="moreMenu" class="more-menu hidden">
+  <button id="btnTour"><svg class="i" aria-hidden="true"><use href="#i-presentation"/></svg><span class="tx">Apresentação automática <small>visita os aviões um a um</small></span></button>
+  <button id="btnReplay"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span class="tx">Voltar atrás no tempo <small>minutos, horas ou dias anteriores</small></span></button>
+  <hr>
+  <button id="btnTheme"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span class="tx">Tema escuro</span></button>
+  <button id="btnSound"><svg class="i" aria-hidden="true"><use href="#i-volume-x"/></svg><span class="tx">Som: desligado</span></button>
+  <hr>
+  <button id="btnRadio" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-headphones"/></svg><span class="tx">Exemplo de rádio aeronáutico: <span class="radio-estado">desligado</span> <small>gravação de Praga, não é a tua antena</small></span></button>
+  <a href="https://www.liveatc.net/search/?icao=lppr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-external-link"/></svg><span class="tx">Ouvir o Porto em direto <small>abre o LiveATC.net noutro separador</small></span></a>
+  <p class="menu-nota">Gravação: excertos de <a href="http://hdl.handle.net/11858/00-097C-0000-0001-CCA1-0" target="_blank" rel="noopener">Air Traffic Control Communication</a>, L. Šmídl, Univ. da Boémia Ocidental, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, cortados e com o volume ajustado.</p>
+  <hr>
+  <button id="btnCreditos"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span class="tx">Créditos <small>dados, modelos, pinturas e fotografias</small></span></button>
+</div>
+
+<dialog id="creditos" class="creditos">
+  <div class="lp-head"><b>Créditos</b><button class="x" aria-label="Fechar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <dl>
+    <dt>Modelos 3D</dt><dd><a href="https://github.com/Flightradar24/fr24-3d-models" target="_blank" rel="noopener">Flightradar24</a> e <a href="https://github.com/legoboyvdlp/A320-family" target="_blank" rel="noopener">A320-family</a>, a partir do FlightGear. Licença GPLv2.</dd>
+    <dt>Pinturas dos aviões</dt><dd>Feitas por voluntários da comunidade do <a href="https://www.flightgear.org" target="_blank" rel="noopener">FlightGear</a>. Licença GPLv2. <a href="/static/pinturas/CREDITOS.txt" target="_blank">Lista completa</a>. Algumas podem não ser as mais recentes.</dd>
+    <dt>Marcas</dt><dd>Os nomes e logótipos pertencem às companhias aéreas. Este site é um projeto académico e não tem ligação a nenhuma delas.</dd>
+    <dt>Fotografias</dt><dd><a href="https://www.planespotters.net" target="_blank" rel="noopener">Planespotters.net</a> e airport-data.com, com o nome de quem as tirou junto de cada uma.</dd>
+    <dt>Mapas</dt><dd><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, OpenMapTiles, OpenStreetMap e OpenTopoMap. Relevo: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen, AWS Open Data). Satélite: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless 2025</a>, EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025), CC BY-NC-SA 4.0. Espaço aéreo: openAIP (CC BY-NC 4.0).</dd>
+    <dt>Aviões e rotas</dt><dd>Antena local, OpenSky Network, adsb.fi, airplanes.live, adsbdb.com e adsb.lol. Rotas e reserva de matrículas: Virtual Radar Server (CC0).</dd>
+    <dt>Tempo</dt><dd>NOAA Aviation Weather Center, Open-Meteo e RainViewer.</dd>
+    <dt>Som do rádio</dt><dd><a href="http://hdl.handle.net/11858/00-097C-0000-0001-CCA1-0" target="_blank" rel="noopener">Air Traffic Control Communication</a>, L. Šmídl, Universidade da Boémia Ocidental, CC BY-NC-SA 4.0, com cortes e volume ajustado.</dd>
+    <dt>Ícones e letras</dt><dd>Lucide (ISC), Figtree e Bricolage Grotesque (SIL OFL 1.1).</dd>
+  </dl>
+</dialog>
 
 <main>
   <!-- ===================== PAINEL LATERAL ===================== -->
   <aside id="side">
     <nav class="tabs">
-      <button data-tab="voos" class="on">✈️ Voos</button>
-      <button data-tab="painel">📊 Painel</button>
-      <button data-tab="caderneta">🏅 Caderneta <em id="badgeCount">0</em></button>
+      <button data-tab="voos" class="on">Voos</button>
+      <button data-tab="painel">Estatísticas</button>
+      <button data-tab="caderneta">Caderneta <em id="badgeCount">0</em></button>
     </nav>
 
     <!-- ---------- VOOS ---------- -->
     <section class="tab-page on" data-page="voos">
-      <details class="filters" open>
-        <summary>🎀 Filtros <em id="filterCount"></em></summary>
-        <label class="lbl">Destino</label>
-        <div class="row">
-          <input id="fDest" list="destList" placeholder="ex: LPPR">
-          <input id="fOrig" list="origList" placeholder="origem: LIS">
+      <div class="type-chips" id="fTypeChips" aria-label="Tipo de aeronave">
+        <button data-t="" class="on">Todos</button>
+        <button data-t="comercial">Aviões</button>
+        <button data-t="small">Avionetas</button>
+        <button data-t="heli">Helicópteros</button>
+      </div>
+      <input type="hidden" id="fType" value="">
+
+      <details class="filters">
+        <summary>Mais filtros <em id="filterCount"></em></summary>
+        <div class="row two">
+          <label>Origem<input id="fOrig" list="origList" placeholder="ex: LIS"></label>
+          <label>Destino<input id="fDest" list="destList" placeholder="ex: OPO"></label>
         </div>
         <div id="destChips" class="chips"></div>
         <datalist id="destList"></datalist><datalist id="origList"></datalist>
 
         <label class="lbl">Altitude (pés) <span id="altLbl" class="muted">0 – 45 000</span></label>
         <div class="dual">
-          <input type="range" id="fAltMin" min="0" max="45000" step="1000" value="0">
-          <input type="range" id="fAltMax" min="0" max="45000" step="1000" value="45000">
+          <input type="range" id="fAltMin" min="0" max="45000" step="1000" value="0" aria-label="Altitude mínima">
+          <input type="range" id="fAltMax" min="0" max="45000" step="1000" value="45000" aria-label="Altitude máxima">
         </div>
 
-        <label class="lbl">Espaço aéreo: raio ao radar <span id="radLbl" class="muted">sem limite</span></label>
-        <input type="range" id="fRadius" min="0" max="400" step="10" value="0">
+        <label class="lbl">Distância ao radar <span id="radLbl" class="muted">sem limite</span></label>
+        <input type="range" id="fRadius" min="0" max="400" step="10" value="0" aria-label="Distância ao radar">
 
-        <div class="row">
-          <input id="fCountry" placeholder="País de registo">
+        <div class="hidden" id="linhaEspaco">
+          <div class="row"><label>Espaço aéreo oficial <span class="muted" id="espacoData"></span><select id="fEspaco"><option value="">Todos</option></select></label></div>
+          <p class="espaco-info muted" id="espacoInfo"></p>
         </div>
+
+        <div class="row two"><label>País de registo<input id="fCountry" placeholder="ex: Portugal"></label></div>
         <div class="toggles">
-          <label class="sw"><input type="checkbox" id="fPos" checked><i></i> Só com posição</label>
-          <label class="sw"><input type="checkbox" id="fGround"><i></i> Esconder no solo</label>
+          <label class="sw"><input type="checkbox" id="fPos" checked><i></i> Só os que aparecem no mapa</label>
+          <label class="sw"><input type="checkbox" id="fGround"><i></i> Esconder aviões no solo</label>
           <label class="sw"><input type="checkbox" id="fEmerg"><i></i> Só emergências</label>
         </div>
-        <button id="btnClear" class="ghost">Limpar filtros</button>
       </details>
+      <button id="btnClear" class="btn btn-line hidden"><svg class="i" aria-hidden="true"><use href="#i-filter-x"/></svg><span>Limpar filtros</span></button>
 
       <div class="list-head">
-        <span>Aeronaves <small id="listCount"></small></span>
-        <select id="sortBy">
-          <option value="dist">↕ distância</option>
-          <option value="alt">↕ altitude</option>
-          <option value="gs">↕ velocidade</option>
-          <option value="flight">↕ callsign</option>
+        <span>No radar <small id="listCount"></small></span>
+        <select id="sortBy" aria-label="Ordenar a lista">
+          <option value="dist">Mais perto</option>
+          <option value="alt">Mais alto</option>
+          <option value="gs">Mais rápido</option>
+          <option value="flight">Por nome</option>
         </select>
       </div>
       <ul id="acList" class="ac-list"></ul>
@@ -106,6 +145,11 @@
 
     <!-- ---------- PAINEL ---------- -->
     <section class="tab-page" data-page="painel">
+      <section id="curiosidade" class="curiosidade hidden">
+        <h3><svg class="i" aria-hidden="true"><use href="#i-lightbulb"/></svg> Curiosidade do dia</h3>
+        <p class="cur-texto"></p>
+        <a class="cur-fonte" target="_blank" rel="noopener">Ver a fonte</a>
+      </section>
       <div class="kpis">
         <div class="kpi"><b data-count="kNow">0</b><span>no ar agora</span></div>
         <div class="kpi"><b data-count="kAdsb">0</b><span>com ADS-B</span></div>
@@ -113,22 +157,43 @@
         <div class="kpi"><b data-count="k24">0</b><span>vistos em 24 h</span></div>
       </div>
 
-      <h3>🏆 Recordes do momento</h3>
+      <details class="sec" open><summary>Agora mesmo</summary>
       <div id="records" class="records"></div>
 
-      <h3>☁️ A que altitude andam?</h3>
+      <h3>A que altitude andam?</h3>
       <div id="hist" class="hist"></div>
 
-      <h3>🌍 De onde vêm (24 h)</h3>
+      <h3>Velocidade × altitude</h3>
+      <div class="chart"><svg id="chScatter" viewBox="0 0 320 190"></svg></div>
+      </details>
+
+      <details class="sec"><summary>Últimas 24 horas</summary>
+      <h3>De onde vêm</h3>
       <div id="countries" class="bars"></div>
 
-      <h3>🌦️ Tempo nos aeroportos (METAR)</h3>
-      <div id="meteo" class="meteo"><p class="muted">A carregar…</p></div>
-      <p class="muted" style="font-size:11px">Fonte: NOAA Aviation Weather Center · atualiza a cada 10 min</p>
+      <h3>Aviões por hora <small class="muted">(antena local)</small></h3>
+      <div class="chart"><svg id="chHourly" viewBox="0 0 320 150"></svg></div>
 
-      <h3>📡 Alcance do radar</h3>
+      <h3>Companhias mais vistas</h3>
+      <div id="chAirlines" class="bars"></div>
+
+      <h3>Tipos de avião</h3>
+      <div id="chTypes" class="bars"></div>
+
+      </details>
+
+      <details class="sec"><summary>Cobertura da antena</summary>
+      <button class="btn btn-main" id="btnAntenaPainel"><svg class="i" aria-hidden="true"><use href="#i-radar"/></svg><span>Alcance e recordes no mapa</span></button><!-- ANTENA -->
       <p class="muted" id="rangeTxt">–</p>
-      <label class="sw"><input type="checkbox" id="lCoverage"><i></i> Mostrar cobertura e obstruções no mapa</label>
+      <label class="sw"><input type="checkbox" id="lCoverage"><i></i> Mostrar no mapa a cobertura e as obstruções</label>
+      <h3>Alcance por direção</h3>
+      <div class="chart"><svg id="chPolar" viewBox="0 0 320 320"></svg></div>
+      </details>
+
+      <details class="sec"><summary>Tempo nos aeroportos</summary>
+      <div id="meteo" class="meteo"><p class="muted">A carregar…</p></div>
+      <p class="muted" style="font-size:11px">METAR · NOAA Aviation Weather Center · atualiza a cada 10 min</p>
+      </details>
     </section>
 
     <!-- ---------- CADERNETA ---------- -->
@@ -141,9 +206,9 @@
         <div class="ring" id="cadRing"><span id="cadPct">0%</span></div>
       </div>
       <div id="badges" class="badges"></div>
-      <h3>🗺️ Países colecionados <small id="ctyCount" class="muted"></small></h3>
+      <h3>Países colecionados <small id="ctyCount" class="muted"></small></h3>
       <div id="ctyCloud" class="cloud"></div>
-      <button id="btnResetCad" class="ghost small">Recomeçar caderneta</button>
+      <button id="btnResetCad" class="btn btn-risk">Recomeçar caderneta</button>
     </section>
   </aside>
 
@@ -153,47 +218,62 @@
 
     <!-- fonte dos dados: recetor local ou rede ADS-B mundial -->
     <div class="src-switch" id="srcSwitch" role="tablist" aria-label="Fonte dos dados">
-      <button data-src="prof" title="Dados do recetor local (antena dump1090)">📡 <span>Local</span></button>
-      <button data-src="rede" title="Rede ADS-B mundial (adsb.lol): milhares de recetores, muito mais aviões">🌍 <span>Rede mundial</span></button>
+      <button data-src="prof" title="Dados do recetor local (antena dump1090)"><svg class="i" aria-hidden="true"><use href="#i-radio-tower"/></svg><span>Antena local</span></button>
+      <button data-src="rede" title="Aviões do mundo inteiro (OpenSky e adsb.fi)"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg><span>Rede mundial</span></button>
       <i class="src-knob"></i>
     </div>
     <div class="src-info" id="srcInfo"></div>
-
-    <div class="map-tools">
-      <button class="tool" id="btnLayers" title="Camadas do mapa"><svg class="ico-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8.5 12 14l10-5.5L12 3Z"/><path d="m2 12.5 10 5.5 10-5.5"/><path d="m2 16.5 10 5.5 10-5.5"/></svg></button>
-      <button class="tool tool-3d" id="btn3d" title="Vista 3D do espaço aéreo">3D</button>
-      <button class="tool" id="btnHome" title="Centrar no radar">🏠</button>
+    <!-- filtros ligados e explicação do mapa vazio (estado.js) -->
+    <div class="avisos" id="avisos" aria-live="polite">
+      <div class="filter-bar hidden" id="filterBar"></div>
+      <div class="aviso hidden" id="aviso"></div>
     </div>
 
-    <!-- painel de camadas (abre no botão 🗂️) -->
+    <div class="map-tools">
+      <button class="tool" id="btnLayers" title="Escolher o mapa e o que aparece por cima dele"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><span>Camadas</span></button>
+      <button class="tool" id="btnHome" title="Centrar o mapa na antena"><svg class="i" aria-hidden="true"><use href="#i-crosshair"/></svg><span>Centrar</span></button>
+      <button class="tool an-tool" id="btnAntena" title="Até onde ouve a antena e os recordes dela"><svg class="i" aria-hidden="true"><use href="#i-radar"/></svg><span>Alcance</span></button><!-- ANTENA -->
+      <button class="tool" id="btnCeu" title="Olhar para o céu a partir da antena ou do sítio onde estás" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-telescope"/></svg><span>Céu</span></button><!-- CEU -->
+    </div>
+
+    <!-- painel de camadas (abre no botão "Camadas") -->
     <div id="layersPanel" class="layers-panel hidden">
-      <div class="lp-head"><b><svg class="ico-layers small" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8.5 12 14l10-5.5L12 3Z"/><path d="m2 12.5 10 5.5 10-5.5"/><path d="m2 16.5 10 5.5 10-5.5"/></svg> Camadas do mapa</b><button id="lpClose" class="lp-x" title="Fechar">✕</button></div>
+      <div class="lp-head"><b>Camadas do mapa</b><button id="lpClose" class="x" title="Fechar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
 
       <div class="lp-sec">Mapa base</div>
-      <div class="lp-bases">
-        <button data-base="0"><span>🌸</span>Rosa</button>
-        <button data-base="1"><span>🛰️</span>Satélite</button>
-        <button data-base="2"><span>🌑</span>Escuro</button>
-        <button data-base="3"><span>⛰️</span>Relevo</button>
+      <div class="lp-bases" id="lpBases">
+        <button data-base="claro"><i class="am claro"></i>Claro</button>
+        <button data-base="escuro"><i class="am escuro"></i>Escuro</button>
+        <button data-base="sat"><i class="am sat"></i>Satélite</button>
+        <button data-base="relevo"><i class="am relevo"></i>Relevo</button>
+        <button data-base="rosa"><i class="am rosa"></i>Rosa</button>
+      </div>
+
+      <div class="lp-sec">Cor dos aviões</div>
+      <div class="lp-bases" id="lpColors">
+        <button data-cor="vivo"><i class="am vivo"></i>Amarelo</button>
+        <button data-cor="liv"><i class="am liv"></i>Companhia</button>
+        <button data-cor="alt"><i class="am alt"></i>Altitude</button>
       </div>
 
       <div class="lp-sec">Radar e aviões</div>
-      <button class="lrow" id="lRadar"><span class="ic">📡</span><span class="tx">Varrimento do radar</span><i></i></button>
-      <button class="lrow" id="lRings"><span class="ic">◎</span><span class="tx">Anéis de distância</span><i></i></button>
-      <button class="lrow" id="lLabels"><span class="ic">Aa</span><span class="tx">Etiquetas dos voos</span><i></i></button>
-      <button class="lrow" id="lLivery"><span class="ic">🎨</span><span class="tx">Cores das companhias <small>desligado = cor pela altitude</small></span><i></i></button>
-      <button class="lrow" id="lTrails"><span class="ic">〰</span><span class="tx">Rastos curtos</span><i></i></button>
+      <button class="lrow so-local" id="lRadar"><svg class="i" aria-hidden="true"><use href="#i-radar"/></svg><span class="tx">Varrimento do radar</span><i></i></button>
+      <button class="lrow so-local" id="lRings"><svg class="i" aria-hidden="true"><use href="#i-circle-dot"/></svg><span class="tx">Anéis de distância</span><i></i></button>
+      <button class="lrow" id="lLabels"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg><span class="tx">Etiquetas dos voos</span><i></i></button>
+      <button class="lrow" id="lTrails"><svg class="i" aria-hidden="true"><use href="#i-waypoints"/></svg><span class="tx">Rastos curtos</span><i></i></button>
 
       <div class="lp-sec">Rotas e espaço aéreo</div>
-      <button class="lrow" id="lCorr"><span class="ic">🛣️</span><span class="tx">Corredores observados <small>últimas 6 h</small></span><i></i></button>
-      <button class="lrow" id="lAip"><span class="ic">🗺️</span><span class="tx">Espaço aéreo e aerovias <small>openAIP</small></span><i></i></button>
+      <button class="lrow" id="lCorr"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span class="tx">Corredores observados <small>últimas 6 h</small></span><i></i></button>
+      <button class="lrow" id="lAip"><svg class="i" aria-hidden="true"><use href="#i-map"/></svg><span class="tx">Espaço aéreo e aerovias <small>openAIP</small></span><i></i></button>
 
       <div class="lp-sec">Meteorologia</div>
-      <button class="lrow" id="lRain"><span class="ic">🌧️</span><span class="tx">Radar de chuva <small>RainViewer</small></span><i></i></button>
-      <button class="lrow" id="lNight"><span class="ic">🌗</span><span class="tx">Dia / noite</span><i></i></button>
+      <button class="lrow" id="lRain"><svg class="i" aria-hidden="true"><use href="#i-cloud-rain"/></svg><span class="tx">Radar de chuva <small>RainViewer</small></span><i></i></button>
+      <button class="lrow" id="lNight"><svg class="i" aria-hidden="true"><use href="#i-sun-moon"/></svg><span class="tx">Dia / noite</span><i></i></button>
 
-      <button class="lp-clean" id="btnClean">🧹 Limpar rastos e corredores</button>
+      <button class="btn btn-line" id="btnClean"><svg class="i" aria-hidden="true"><use href="#i-eraser"/></svg>Limpar rastos e corredores</button>
     </div>
+
+    <div id="antena" class="antena hidden" role="region" aria-label="Alcance e recordes da antena"></div><!-- ANTENA -->
 
     <div id="legend">
       <div class="grad"></div>
@@ -205,33 +285,52 @@
 
     <!-- barra da máquina do tempo -->
     <div id="replayBar" class="replay hidden">
-      <button id="rpPlay" class="round">▶</button>
+      <button id="rpPlay" class="round" title="Reproduzir ou parar"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
       <div class="rp-mid">
-        <div class="rp-top"><b>⏪ Máquina do tempo</b> <span id="rpTime">--:--</span></div>
+        <div class="rp-top"><b>Gravações</b> <span id="rpTime">--:--</span></div>
         <input type="range" id="rpSlider" min="0" max="1000" value="0">
       </div>
-      <select id="rpSpeed">
+      <select id="rpSpeed" title="Velocidade">
         <option value="10">x10</option>
         <option value="30" selected>x30</option>
         <option value="60">x60</option>
+        <option value="120">x120</option>
+        <option value="300">x300</option>
       </select>
-      <select id="rpMin">
+      <select id="rpMin" title="Período">
         <option value="15">15 min</option>
         <option value="30" selected>30 min</option>
         <option value="60">1 h</option>
+        <option value="180">3 h</option>
+        <option value="360">6 h</option>
+        <option value="1440">24 h</option>
+        <optgroup id="rpDias" label="Dias gravados"></optgroup>
       </select>
-      <button id="rpClose" class="round ghost">✕</button>
+      <button id="rpClose" class="x" title="Sair das gravações"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div class="rp-nota"><span id="rpDesde"></span>
+        <a id="rpMundo" href="https://adsb.lol/?replay" target="_blank" rel="noopener">Queres ir mais atrás? Vê na rede mundial (adsb.lol) <svg class="i" aria-hidden="true"><use href="#i-external-link"/></svg></a></div>
     </div>
 
-    <div id="tourBadge" class="tour-badge hidden">🎬 Modo apresentação · <span id="tourName"></span> <button id="tourStop">parar</button></div>
+    <div id="tourBadge" class="tour-badge hidden">Modo apresentação: <b id="tourName"></b> <button id="tourStop">Parar</button></div>
   </div>
 </main>
 
 <div id="toasts"></div>
 <canvas id="confetti"></canvas>
 
+<script src="/static/icones.js"></script>
 <script src="/static/vendor/leaflet/leaflet.js"></script>
+<script src="/static/vendor/maplibre/maplibre-gl.js"></script>
+<script src="/static/vendor/maplibre/leaflet-maplibre-gl.js"></script>
 <script src="/static/liveries.js"></script>
+<script src="/static/mapabase.js"></script>
+<script src="/static/mundo.js"></script>
+<script src="/static/estado.js"></script>
 <script src="/static/app.js"></script>
+<script src="/static/antena.js"></script><!-- ANTENA -->
+<script src="/static/espaco.js"></script>
+<script src="/static/curiosidades.js"></script>
+<script src="/static/radio.js"></script>
+<script src="/static/ceu.js"></script><!-- CEU -->
 </body>
 </html>

@@ -7,12 +7,17 @@ Fase 2 - Servidor web (Flask) com API REST e mapa interativo.
 
 API:
     GET /api/aircraft            aeronaves atuais (com filtros, ver abaixo)
-                                 ?src=prof (recetor do professor, por omissão) | src=rede (rede ADS-B mundial)
+                                 ?src=prof (recetor local, por omissão) | src=rede (rede ADS-B mundial)
     GET /api/fontes              fontes de dados disponíveis e o seu estado
     GET /api/aircraft/<hex>      detalhe de uma aeronave
     GET /api/track/<hex>         trajeto (histórico de posições)
+    GET /api/replay              posições gravadas: ?minutes=N (últimos N minutos) ou ?from=&to= (epoch, s)
+    GET /api/replay/gravacoes    períodos em que há posições gravadas
+    GET /api/espacos             limites oficiais do espaço aéreo (openAIP), para o filtro e o mapa
     GET /api/airports            aeroportos de origem/destino conhecidos agora
     GET /api/coverage            análise de cobertura (alcance por azimute)
+    GET /api/antena              alcance medido por direção, sombras e recordes da antena
+    GET /api/antena/voo/<hex>    voo gravado que passa pelo instante ?ts= (epoch, s)
     GET /api/stats               estatísticas globais
     GET /api/status              estado do coletor
     GET /data/aircraft.json      proxy no formato dump1090 (dados da BD local)
@@ -21,20 +26,28 @@ Filtros de /api/aircraft (query string):
     q=texto         hex, callsign ou matrícula
     dest=LPPR       destino (ICAO ou IATA)     origin=LIS   origem (ICAO ou IATA)
     alt_min, alt_max (ft)   radius_km (distância ao recetor)   country=Portugal
+    espaco=<id>     dentro de um espaço aéreo (ids em /api/espacos), espaco=controlado (CTR, TMA e CTA)
+                    ou espaco=tipo:4 (todos os de um tipo)
     hide_ground=1   only_pos=1   emergency=1   max_age=60 (s)
 """
 import argparse
+import collections
+import gzip
 import os
 import logging
+import threading
 import time
 
 from flask import Flask, abort, jsonify, make_response, render_template, request, send_from_directory
 
 import analysis
+import antena
 import config
 import db
+import espaco_aereo
 import fontes
 import geo
+import paises
 from collector import Collector
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
@@ -66,7 +79,7 @@ def to_dict(r, now):
         "lat": r["lat"] if has_pos else None, "lon": r["lon"] if has_pos else None,
         "dist_km": round(geo.haversine_km(rx["lat"], rx["lon"], r["lat"], r["lon"]), 1) if has_pos else None,
         "registration": r["registration"], "icao_type": r["icao_type"], "type_name": r["type_name"],
-        "manufacturer": r["manufacturer"], "owner": r["owner"], "country": r["country"],
+        "manufacturer": r["manufacturer"], "owner": r["owner"], "country": paises.em_portugues(r["country"]),
         "photo_url": r["photo_url"], "airline": r["airline"],
         "origin": {"icao": r["origin_icao"], "iata": r["origin_iata"], "name": r["origin_name"],
                    "city": r["origin_city"], "lat": r["origin_lat"], "lon": r["origin_lon"]}
@@ -95,6 +108,12 @@ def _match_airport(ap, code):
 def cors(resp):
     """Permite que outras apps (ex.: a app móvel em modo web) leiam a API."""
     resp.headers["Access-Control-Allow-Origin"] = "*"
+    # as listas grandes vão comprimidas (cerca de 8 vezes mais pequenas)
+    if (not resp.direct_passthrough and resp.mimetype == "application/json" and "Content-Encoding" not in resp.headers
+            and "gzip" in request.headers.get("Accept-Encoding", "") and (resp.content_length or 0) > 5000):
+        resp.set_data(gzip.compress(resp.get_data(), 4))
+        resp.headers["Content-Encoding"] = "gzip"
+        resp.headers["Vary"] = "Accept-Encoding"
     return resp
 
 
@@ -103,15 +122,58 @@ def api_aircraft():
     now = time.time()
     src = _src()
     if src == "rede":
-        est = fontes.atualizar(collector.enricher if collector else None)
-        res = [dict(a) for a in est["lista"]]
-        total = len(res)
+        enr = collector.enricher if collector else None
+        if request.args.get("mundo") == "1":          # mapa afastado: o mundo inteiro
+            total, count, res = fontes.mundo_lista(_filtro())
+        else:                                         # mapa perto: ao vivo à volta do centro do mapa
+            est = fontes.atualizar(enr, _f("lat"), _f("lon"))
+            total, res = len(est["lista"]), [dict(a) for a in est["lista"]]
+        sel = (request.args.get("sel") or "").lower()
+        # o avião escolhido vem sempre, mesmo que tenha saído da zona que se está a ver
+        if sel and not any(a["hex"] == sel and a["pos_age"] is not None and a["pos_age"] < 60 for a in res):
+            d = fontes.aviao(sel, enr)
+            if d:
+                res = [a for a in res if a["hex"] != sel] + [dict(d, escolhido=True)]
     else:
         max_age = _f("max_age") or config.MAX_SEEN
         rows = db.get_conn().execute(SELECT + " WHERE l.ts >= ?", (now - max_age,)).fetchall()
         res = [dict(to_dict(r, now), source="prof") for r in rows]
         total = len(rows)
 
+    total_pos = sum(a["lat"] is not None for a in res)     # antes dos filtros (o site explica o mapa vazio)
+    keep = _filtro()
+    res = [a for a in res if keep(a) or a.get("escolhido")]
+    res.sort(key=lambda a: (a["dist_km"] is None, a["dist_km"] or 0))
+    espaco_aereo.juntar(res)                               # em que espaços aéreos está cada um
+    out = {"now": now, "total": total, "count": len(res), "source": src,
+           "receiver": config.RECEIVER, "aircraft": res, "total_pos": total_pos}
+    if collector:
+        st = collector.stats
+        out["coletor"] = {"last_ok": st["last_ok"], "erro": bool(st["last_error"])}
+    if src == "rede":
+        out["provider"] = fontes.estado()
+        if request.args.get("mundo") == "1":
+            out["count"], out["total_pos"] = count, total
+    return jsonify(out)
+
+
+@app.get("/api/mundo")
+def api_mundo():
+    """Todos os aviões do mundo em formato compacto (comprimido). 204 = sem novidades."""
+    v = request.args.get("v")
+    filtros = any(request.args.get(k) for k in ("q", "dest", "origin", "country", "alt_min", "alt_max",
+                                                "radius_km", "hide_ground", "emergency", "espaco"))
+    fontes.mundo()
+    if v and v == str(fontes._mundo_info["versao"]):
+        return "", 204
+    resp = make_response(fontes.mundo_pacote(_filtro() if filtros else None))
+    resp.headers["Content-Type"] = "application/json"
+    resp.headers["Content-Encoding"] = "gzip"
+    return resp
+
+
+def _filtro():
+    """Função que diz se um avião passa nos filtros do pedido."""
     q = (request.args.get("q") or "").strip().upper()
     dest = (request.args.get("dest") or "").strip().upper()
     origin = (request.args.get("origin") or "").strip().upper()
@@ -120,13 +182,15 @@ def api_aircraft():
     hide_ground = request.args.get("hide_ground") == "1"
     only_pos = request.args.get("only_pos") == "1"
     only_emerg = request.args.get("emergency") == "1"
+    espaco = (request.args.get("espaco") or "").strip()
+    no_espaco = espaco_aereo.filtro(espaco) if espaco else None
 
     def keep(a):
         if q and not any(q in (x or "").upper() for x in (a["hex"], a["flight"], a["registration"])):
             return False
-        if dest and not _match_airport(a["dest"], dest):
+        if dest and not _match_airport(a.get("dest"), dest):
             return False
-        if origin and not _match_airport(a["origin"], origin):
+        if origin and not _match_airport(a.get("origin"), origin):
             return False
         if country and country not in (a["country"] or "").lower():
             return False
@@ -142,15 +206,11 @@ def api_aircraft():
             return False
         if only_emerg and not a["emergency"]:
             return False
+        if no_espaco and not no_espaco(a):
+            return False
         return True
 
-    res = [a for a in res if keep(a)]
-    res.sort(key=lambda a: (a["dist_km"] is None, a["dist_km"] or 0))
-    out = {"now": now, "total": total, "count": len(res), "source": src,
-           "receiver": config.RECEIVER, "aircraft": res}
-    if src == "rede":
-        out["provider"] = fontes.estado()
-    return jsonify(out)
+    return keep
 
 
 def _src():
@@ -167,11 +227,14 @@ def api_fontes():
 def api_aircraft_detail(hex_code):
     now = time.time()
     if _src() == "rede":
-        d = fontes._estado["por_hex"].get(hex_code.lower())
+        d = fontes.aviao(hex_code, collector.enricher if collector else None)
         if not d:
             abort(404)
         d = dict(d)
         d["icao_country"] = geo.icao_country(d["hex"])
+        d["espacos"] = espaco_aereo.dentro(d)
+        if collector and collector.enricher and d["flight"] and not d["origin"]:
+            collector.enricher.request_route(d["flight"])
         return jsonify(d)
     r = db.get_conn().execute(SELECT + " WHERE l.hex = ?", (hex_code.lower(),)).fetchone()
     if not r:
@@ -179,6 +242,7 @@ def api_aircraft_detail(hex_code):
     d = to_dict(r, now)
     d["first_seen"] = r["first_seen"]
     d["icao_country"] = geo.icao_country(r["hex"])
+    d["espacos"] = espaco_aereo.dentro(d)
     return jsonify(d)
 
 
@@ -193,21 +257,52 @@ def api_track(hex_code):
     return jsonify([dict(r) for r in rows])
 
 
+REPLAY_MAX_S = 25 * 3600      # um dia de cada vez (25 h: o dia da mudança da hora)
+
+
 @app.get("/api/replay")
 def api_replay():
-    """Máquina do tempo: todas as posições dos últimos N minutos, agrupadas por aeronave."""
-    minutes = min(_f("minutes") or 30, 180)
-    t0 = time.time() - minutes * 60
+    """Máquina do tempo: as posições gravadas num período, agrupadas por voo.
+    Um avião que desaparece mais de 10 minutos conta como outro voo."""
+    now = time.time()
+    t0, t1 = _f("from"), _f("to")
+    if t0 is None:
+        t0 = now - (_f("minutes") or 30) * 60
+    t1 = min(t1 or now, now)
+    t0 = max(t0, t1 - REPLAY_MAX_S)
+    # períodos longos: menos pontos por avião (o site desenha o caminho entre eles)
+    passo = 0 if t1 - t0 <= 2 * 3600 else 10 if t1 - t0 <= 6 * 3600 else 20
     rows = db.get_conn().execute(
-        "SELECT hex, ts, lat, lon, alt, track, flight FROM positions WHERE ts >= ? ORDER BY hex, ts",
-        (t0,)).fetchall()
-    out = {}
+        "SELECT hex, ts, lat, lon, alt, track, flight FROM positions WHERE ts >= ? AND ts <= ? ORDER BY hex, ts",
+        (t0, t1))
+    out, e, last_ts = [], None, 0
     for r in rows:
-        e = out.setdefault(r["hex"], {"hex": r["hex"], "flight": r["flight"], "pts": []})
+        if e is None or r["hex"] != e["hex"] or r["ts"] - last_ts > 600:
+            e = {"id": f"{r['hex']}-{len(out)}", "hex": r["hex"], "flight": r["flight"], "pts": []}
+            out.append(e)
+        last_ts = r["ts"]
         if r["flight"]:
             e["flight"] = r["flight"]
-        e["pts"].append([round(r["ts"], 1), r["lat"], r["lon"], r["alt"], r["track"]])
-    return jsonify({"from": t0, "to": time.time(), "aircraft": list(out.values())})
+        if not e["pts"] or r["ts"] - e["pts"][-1][0] >= passo:
+            e["pts"].append([round(r["ts"], 1), r["lat"], r["lon"], r["alt"], r["track"]])
+    return jsonify({"from": t0, "to": t1, "aircraft": out})
+
+
+_gravacoes = {"t": 0, "lista": []}
+
+
+@app.get("/api/replay/gravacoes")
+def api_replay_gravacoes():
+    """Períodos [início, fim] com posições gravadas. Mais de 5 minutos sem nenhuma separa dois períodos."""
+    if time.time() - _gravacoes["t"] > 60:
+        lista = []
+        for (m,) in db.get_conn().execute("SELECT DISTINCT CAST(ts / 60 AS INTEGER) AS m FROM positions ORDER BY m"):
+            if lista and m * 60 - lista[-1][1] <= 300:
+                lista[-1][1] = m * 60 + 60
+            else:
+                lista.append([m * 60, m * 60 + 60])
+        _gravacoes.update(t=time.time(), lista=lista)
+    return jsonify({"dias_guardados": config.RETENTION_DAYS, "periodos": _gravacoes["lista"]})
 
 
 @app.get("/api/corridors")
@@ -316,6 +411,29 @@ def api_wind():
         return jsonify({"error": str(e)}), 502
 
 
+_fotos = {}             # link da foto -> matrícula indicada na página
+
+
+def _foto_certa(link, reg):
+    """A busca é pelo código hex, que passa de avião para avião: confirmar a matrícula.
+    O título da página da foto começa por "Aircraft <matrícula> (modelo...)"."""
+    def norm(s):
+        return "".join(c for c in (s or "").upper() if c.isalnum())
+    if not norm(reg):
+        return True
+    if not (link or "").startswith("https://airport-data.com/"):
+        return False
+    if link not in _fotos:
+        import re
+        import requests
+        r = requests.get(link, timeout=8, headers={"User-Agent": config.USER_AGENT})
+        m = re.search(r"<title>\s*Aircraft\s+(\S+)", r.text[:20000], re.I)
+        if len(_fotos) > 2000:
+            _fotos.clear()
+        _fotos[link] = m.group(1) if m else ""
+    return norm(_fotos[link]) == norm(reg)
+
+
 @app.get("/api/photo/<hex_code>")
 def api_photo(hex_code):
     """Fotografia da aeronave (airport-data.com), com o nome do fotógrafo."""
@@ -324,6 +442,8 @@ def api_photo(hex_code):
         items = d.get("data") or []
         if items:
             p = items[0]
+            if not _foto_certa(p.get("link"), request.args.get("reg")):
+                return jsonify({"image": None})
             return jsonify({"image": p.get("image"), "link": p.get("link"),
                             "photographer": p.get("photographer"), "source": "airport-data.com"})
     except Exception:  # noqa: BLE001
@@ -340,6 +460,14 @@ def api_rainviewer():
         return jsonify({"tiles": d["host"] + last["path"] + "/256/{z}/{x}/{y}/2/1_1.png", "time": last["time"]})
     except Exception as e:  # noqa: BLE001
         return jsonify({"error": str(e)}), 502
+
+
+@app.get("/api/espacos")
+def api_espacos():
+    """Limites oficiais do espaço aéreo: nome, tipo, classe, chão, teto e contorno."""
+    resp = jsonify(espaco_aereo.lista())
+    resp.headers["Cache-Control"] = "public, max-age=3600"
+    return resp
 
 
 @app.get("/api/airports")
@@ -360,8 +488,53 @@ def api_airports():
 
 @app.get("/api/coverage")
 def api_coverage():
-    return jsonify(analysis.coverage(sector_deg=int(_f("sector") or 5), hours=_f("hours"),
-                                     min_alt_ft=_f("alt_min"), max_alt_ft=_f("alt_max")))
+    return jsonify(cobertura(int(_f("sector") or 5), _f("hours"), _f("alt_min"), _f("alt_max")))
+
+
+_coberturas = {}                # pedido -> {"r": resultado, "ts": quando, "a_correr": já está a ser refeito?}
+
+
+def cobertura(*pedido):
+    """Cobertura já calculada, para responder logo. Com mais de um minuto, é refeita em segundo plano."""
+    c = _coberturas.get(pedido)
+
+    def refazer():
+        try:
+            _coberturas[pedido] = {"r": analysis.coverage(*pedido), "ts": time.time(), "a_correr": False}
+        except Exception as e:  # noqa: BLE001
+            logging.getLogger("cobertura").warning("falhou: %s", e)
+            if c:
+                c["a_correr"] = False
+
+    if c is None:
+        if len(_coberturas) > 40:                          # pedidos muito variados não enchem a memória
+            _coberturas.clear()
+        r = analysis.coverage(*pedido)
+        _coberturas[pedido] = {"r": r, "ts": time.time(), "a_correr": False}
+        return r
+    if time.time() - c["ts"] > 60 and not c["a_correr"]:
+        c["a_correr"] = True
+        threading.Thread(target=refazer, daemon=True).start()
+    return c["r"]
+
+
+def preparar_coberturas():
+    for setor in (5, 10):                                  # as duas que o site pede
+        cobertura(setor, None, None, None)
+
+
+# ----- ANTENA: alcance verdadeiro e recordes (antena.py)
+@app.get("/api/antena")
+def api_antena():
+    return jsonify(antena.dados())
+
+
+@app.get("/api/antena/voo/<hex_code>")
+def api_antena_voo(hex_code):
+    ts = _f("ts")
+    v = antena.voo(hex_code.lower(), ts) if ts else None
+    return jsonify(v) if v else abort(404)
+# ----- fim ANTENA
 
 
 @app.get("/api/stats")
@@ -370,34 +543,27 @@ def api_stats():
     day = time.time() - 86400
     one = lambda q, a=(): c.execute(q, a).fetchone()[0]  # noqa: E731
     top = lambda q: [dict(r) for r in c.execute(q, (day,))]  # noqa: E731
+    por_pais = collections.Counter()                       # a BD tem países em português e em inglês
+    for r in top("SELECT country, COUNT(*) AS n FROM aircraft WHERE last_seen>=? AND country IS NOT NULL GROUP BY country"):
+        por_pais[paises.em_portugues(r["country"])] += r["n"]
     return jsonify({
         "aircraft_total": one("SELECT COUNT(*) FROM aircraft"),
         "aircraft_24h": one("SELECT COUNT(*) FROM aircraft WHERE last_seen >= ?", (day,)),
         "positions_total": one("SELECT COUNT(*) FROM positions"),
-        "max_range_km": round(one("SELECT COALESCE(MAX(dist_km),0) FROM positions"), 1),
+        "max_range_km": antena.maximo_km(),      # ANTENA: só posições confirmadas
         "top_types": top("""SELECT icao_type AS name, COUNT(*) AS n FROM aircraft
                             WHERE last_seen>=? AND icao_type IS NOT NULL
                             GROUP BY icao_type ORDER BY n DESC LIMIT 10"""),
-        "top_countries": top("""SELECT country AS name, COUNT(*) AS n FROM aircraft
-                                WHERE last_seen>=? AND country IS NOT NULL
-                                GROUP BY country ORDER BY n DESC LIMIT 10"""),
+        "top_countries": [{"name": k, "n": n} for k, n in por_pais.most_common(10)],
+        # aviões diferentes por hora (últimas 24 h) e companhias mais vistas (pelo indicativo)
+        "hourly": [dict(r) for r in c.execute(
+            """SELECT CAST((ts - ?) / 3600 AS INTEGER) AS h, COUNT(DISTINCT hex) AS n
+               FROM positions WHERE ts >= ? GROUP BY h ORDER BY h""", (day, day))],
+        "top_airlines": top("""SELECT substr(flight, 1, 3) AS name, COUNT(DISTINCT hex) AS n FROM positions
+                               WHERE ts >= ? AND flight GLOB '[A-Z][A-Z][A-Z][0-9]*'
+                               GROUP BY name ORDER BY n DESC LIMIT 8"""),
+        "now": time.time(),
     })
-
-
-@app.get("/api/export/db")
-def export_db():
-    """Descarrega uma cópia da base de dados (para correr a análise de cobertura no PC)."""
-    import sqlite3
-    import tempfile
-    from flask import send_file
-    tmp = os.path.join(tempfile.gettempdir(), "staer_export.db")
-    if os.path.exists(tmp):
-        os.remove(tmp)
-    src = sqlite3.connect(config.DB_PATH)
-    dst = sqlite3.connect(tmp)
-    src.backup(dst)                      # cópia consistente mesmo com o coletor a escrever
-    dst.close(); src.close()
-    return send_file(tmp, as_attachment=True, download_name="staer_real.db")
 
 
 @app.get("/api/status")
@@ -550,6 +716,7 @@ def main():
     logging.getLogger("werkzeug").setLevel(logging.WARNING)
 
     db.init_db()
+    db.arquivar_fontes_antigas()
     rx = db.get_meta("receiver")      # posição do recetor guardada pelo coletor
     if rx:
         import json
@@ -557,6 +724,7 @@ def main():
     if not args.no_collector:
         collector = Collector(args.url, args.interval, enrich=not args.no_enrich)
         collector.start()
+    threading.Thread(target=preparar_coberturas, daemon=True).start()
     print(f"Mapa em http://127.0.0.1:{args.port}/")
     start_keepalive()
     app.run(host=args.host, port=args.port, threaded=True, use_reloader=False)

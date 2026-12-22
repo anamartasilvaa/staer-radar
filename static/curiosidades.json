@@ -1,0 +1,230 @@
+{
+ "nota": "Uma por dia, escolhida pela data (curiosidades.js). Factos escritos à mão e confirmados na fonte indicada.",
+ "verificado_em": "2026-12-22",
+ "factos": [
+  {
+   "texto": "O primeiro voo dos irmãos Wright, a 17 de dezembro de 1903, durou 12 segundos e percorreu 37 metros. O mais longo desse dia durou 59 segundos.",
+   "fonte": "https://en.wikipedia.org/wiki/Wright_Flyer"
+  },
+  {
+   "texto": "Nas pistas, o número vem do rumo magnético dividido por dez. A pista 17 do aeroporto do Porto aponta para cerca de 170 graus e, no sentido contrário, chama-se 35.",
+   "fonte": "https://en.wikipedia.org/wiki/Runway"
+  },
+  {
+   "texto": "As \"caixas negras\" dos aviões não são pretas: são cor de laranja vivo ou amarelas, para serem mais fáceis de encontrar.",
+   "fonte": "https://en.wikipedia.org/wiki/Flight_recorder"
+  },
+  {
+   "texto": "Em 1709, em Lisboa, Bartolomeu de Gusmão fez subir um pequeno balão de ar quente até ao teto da Casa da Índia, perante a corte.",
+   "fonte": "https://en.wikipedia.org/wiki/Bartolomeu_de_Gusm%C3%A3o"
+  },
+  {
+   "texto": "O código 7700 no transponder significa emergência, o 7600 falha de rádio e o 7500 desvio do avião.",
+   "fonte": "https://en.wikipedia.org/wiki/Transponder_(aeronautics)"
+  },
+  {
+   "texto": "O recorde de Nova Iorque a Londres em avião de passageiros é do Concorde: 2 horas, 52 minutos e 59 segundos, a 7 de fevereiro de 1996.",
+   "fonte": "https://en.wikipedia.org/wiki/Concorde"
+  },
+  {
+   "texto": "A pista do aeroporto da Madeira foi aumentada em 2000 e assenta, em parte, numa plataforma com 180 colunas de cerca de 70 metros de altura.",
+   "fonte": "https://en.wikipedia.org/wiki/Madeira_Airport"
+  },
+  {
+   "texto": "A palavra \"mayday\" foi proposta no início dos anos 1920 por Frederick Mockford, no aeroporto de Croydon, por soar como o francês \"m'aider\" (ajudar-me). Diz-se três vezes seguidas.",
+   "fonte": "https://en.wikipedia.org/wiki/Mayday"
+  },
+  {
+   "texto": "Em 1783, os irmãos Montgolfier fizeram voar uma ovelha, um pato e um galo num balão, em Versalhes. O voo durou cerca de oito minutos.",
+   "fonte": "https://en.wikipedia.org/wiki/Montgolfier_brothers"
+  },
+  {
+   "texto": "O endereço de um avião em Modo S tem 24 bits, o que dá 16 777 214 endereços possíveis. É o código de seis letras e números que vês neste radar.",
+   "fonte": "https://en.wikipedia.org/wiki/Aviation_transponder_interrogation_modes"
+  },
+  {
+   "texto": "Em 1922, Gago Coutinho e Sacadura Cabral fizeram a primeira travessia aérea do Atlântico Sul, de Lisboa ao Rio de Janeiro. A viagem levou 79 dias e três hidroaviões.",
+   "fonte": "https://en.wikipedia.org/wiki/First_aerial_crossing_of_the_South_Atlantic"
+  },
+  {
+   "texto": "O voo regular mais curto do mundo liga as ilhas escocesas de Westray e Papa Westray: 2,7 km. O recorde é de 53 segundos.",
+   "fonte": "https://en.wikipedia.org/wiki/Loganair_Westray_to_Papa_Westray_route"
+  },
+  {
+   "texto": "Os rastos brancos que os aviões deixam no céu são sobretudo cristais de gelo: o vapor de água dos motores congela no ar muito frio.",
+   "fonte": "https://en.wikipedia.org/wiki/Contrail"
+  },
+  {
+   "texto": "A 24 de agosto de 2001, um Airbus A330 da Air Transat ficou sem combustível sobre o Atlântico e planou cerca de 120 km até às Lajes, nos Açores. As 306 pessoas a bordo sobreviveram.",
+   "fonte": "https://en.wikipedia.org/wiki/Air_Transat_Flight_236"
+  },
+  {
+   "texto": "Um avião tem uma luz vermelha na ponta da asa esquerda e uma verde na direita. À noite, isso permite perceber para que lado ele vai.",
+   "fonte": "https://en.wikipedia.org/wiki/Navigation_light"
+  },
+  {
+   "texto": "A TAP foi fundada a 14 de março de 1945 como Transportes Aéreos Portugueses. A primeira linha comercial, em 1946, ligou Lisboa a Madrid.",
+   "fonte": "https://en.wikipedia.org/wiki/TAP_Air_Portugal"
+  },
+  {
+   "texto": "O helicóptero Ingenuity voou em Marte a 19 de abril de 2021 e levava um pedaço de tecido da asa do avião dos irmãos Wright.",
+   "fonte": "https://en.wikipedia.org/wiki/Ingenuity_(helicopter)"
+  },
+  {
+   "texto": "No alfabeto da aviação escreve-se \"Alfa\", com f, e \"Juliett\", com dois t, para que pessoas de línguas diferentes não se enganem a pronunciar.",
+   "fonte": "https://en.wikipedia.org/wiki/NATO_phonetic_alphabet"
+  },
+  {
+   "texto": "O Airbus A380 está certificado para um máximo de 853 passageiros. Com três classes, leva normalmente cerca de 525.",
+   "fonte": "https://en.wikipedia.org/wiki/Airbus_A380"
+  },
+  {
+   "texto": "Em 1983, um Boeing 767 da Air Canada ficou sem combustível em pleno voo porque as contas foram feitas em libras em vez de quilogramas. Planou até uma antiga base aérea e ninguém morreu.",
+   "fonte": "https://en.wikipedia.org/wiki/Gimli_Glider"
+  },
+  {
+   "texto": "O aeroporto do Porto tem o código OPO nos bilhetes e LPPR no controlo aéreo. A pista tem 3480 metros.",
+   "fonte": "https://en.wikipedia.org/wiki/Porto_Airport"
+  },
+  {
+   "texto": "Charles Lindbergh voou sozinho de Nova Iorque a Paris em 1927, em 33 horas e meia, num avião sem para-brisas à frente. Via pelas janelas laterais.",
+   "fonte": "https://en.wikipedia.org/wiki/Spirit_of_St._Louis"
+  },
+  {
+   "texto": "Os sinais que este radar recebe vêm em 1090 MHz. É a frequência em que os transponders respondem às perguntas dos radares, feitas em 1030 MHz.",
+   "fonte": "https://en.wikipedia.org/wiki/Transponder_(aeronautics)"
+  },
+  {
+   "texto": "A KLM, fundada a 7 de outubro de 1919, é a companhia aérea mais antiga que ainda voa com o nome original.",
+   "fonte": "https://en.wikipedia.org/wiki/KLM"
+  },
+  {
+   "texto": "O avião-espião SR-71 detém o recorde oficial de velocidade: 3529,6 km/h, a 28 de julho de 1976.",
+   "fonte": "https://en.wikipedia.org/wiki/Lockheed_SR-71_Blackbird"
+  },
+  {
+   "texto": "Santos-Dumont precisava das duas mãos para voar, por isso o amigo Louis Cartier fez-lhe um relógio de pulso em 1904.",
+   "fonte": "https://en.wikipedia.org/wiki/Alberto_Santos-Dumont"
+  },
+  {
+   "texto": "O aeroporto de Santa Maria, nos Açores, foi construído pelos americanos durante a Segunda Guerra Mundial. O primeiro avião aterrou lá em agosto de 1944.",
+   "fonte": "https://en.wikipedia.org/wiki/Santa_Maria_Airport_(Azores)"
+  },
+  {
+   "texto": "Quando dois aviões se aproximam demais, os sistemas TCAS combinam entre si: normalmente um manda subir e o outro manda descer. Essa ordem vale mais do que a do controlador.",
+   "fonte": "https://en.wikipedia.org/wiki/Traffic_collision_avoidance_system"
+  },
+  {
+   "texto": "O último Boeing 747 foi entregue a 31 de janeiro de 2023, quase 54 anos depois do primeiro voo. Foram construídos 1574.",
+   "fonte": "https://en.wikipedia.org/wiki/Boeing_747"
+  },
+  {
+   "texto": "\"CAVOK\", num boletim meteorológico de aeroporto, quer dizer \"teto e visibilidade OK\": pelo menos 10 km de visibilidade e sem nuvens baixas.",
+   "fonte": "https://en.wikipedia.org/wiki/METAR"
+  },
+  {
+   "texto": "Amelia Earhart atravessou o Atlântico sozinha em maio de 1932. O voo durou 14 horas e 56 minutos e acabou num pasto na Irlanda do Norte.",
+   "fonte": "https://en.wikipedia.org/wiki/Amelia_Earhart"
+  },
+  {
+   "texto": "O An-225 foi o único da sua espécie a ser terminado: seis motores, 32 rodas e até 640 toneladas à descolagem. Foi destruído em 2022, na Ucrânia.",
+   "fonte": "https://en.wikipedia.org/wiki/Antonov_An-225_Mriya"
+  },
+  {
+   "texto": "Em altitude, todos os aviões acertam o altímetro pela mesma pressão, 1013 hPa. Por isso se diz \"nível de voo 250\" em vez de 25 000 pés.",
+   "fonte": "https://en.wikipedia.org/wiki/Flight_level"
+  },
+  {
+   "texto": "O nome do aeroporto do Porto homenageia Francisco Sá Carneiro, antigo primeiro-ministro, que morreu em 1980 num acidente de avião quando viajava para lá.",
+   "fonte": "https://en.wikipedia.org/wiki/Porto_Airport"
+  },
+  {
+   "texto": "O DC-3 voou pela primeira vez a 17 de dezembro de 1935, exatamente 32 anos depois dos irmãos Wright. Contando com as versões militares, foram feitos mais de 16 000.",
+   "fonte": "https://en.wikipedia.org/wiki/Douglas_DC-3"
+  },
+  {
+   "texto": "A palavra \"squawk\", usada para o código do transponder, vem de um sistema da Segunda Guerra Mundial com o nome de código \"Parrot\" (papagaio).",
+   "fonte": "https://en.wikipedia.org/wiki/Transponder_(aeronautics)"
+  },
+  {
+   "texto": "O Concorde aquecia tanto em voo que a fuselagem chegava a esticar 30 centímetros.",
+   "fonte": "https://en.wikipedia.org/wiki/Concorde"
+  },
+  {
+   "texto": "Metade do peso do Boeing 787 é de materiais compósitos, em vez de metal.",
+   "fonte": "https://en.wikipedia.org/wiki/Boeing_787_Dreamliner"
+  },
+  {
+   "texto": "A 15 de janeiro de 2009, um avião da US Airways perdeu os dois motores depois de chocar com aves e pousou no rio Hudson, em Nova Iorque. As 155 pessoas a bordo sobreviveram.",
+   "fonte": "https://en.wikipedia.org/wiki/US_Airways_Flight_1549"
+  },
+  {
+   "texto": "Alcock e Brown fizeram a primeira travessia do Atlântico sem escalas, em junho de 1919. Demoraram menos de 16 horas e acabaram num pântano na Irlanda.",
+   "fonte": "https://en.wikipedia.org/wiki/Transatlantic_flight_of_Alcock_and_Brown"
+  },
+  {
+   "texto": "Um código de transponder só usa algarismos de 0 a 7. Com quatro algarismos, há 4096 códigos possíveis.",
+   "fonte": "https://en.wikipedia.org/wiki/Transponder_(aeronautics)"
+  },
+  {
+   "texto": "Em 1986, o avião Voyager deu a volta ao mundo sem parar nem reabastecer. Demorou nove dias.",
+   "fonte": "https://en.wikipedia.org/wiki/Rutan_Voyager"
+  },
+  {
+   "texto": "O aeroporto de Lisboa abriu a 15 de outubro de 1942. Desde 2016 tem o nome do general Humberto Delgado.",
+   "fonte": "https://en.wikipedia.org/wiki/Lisbon_Airport"
+  },
+  {
+   "texto": "O ar na cabina de um avião em cruzeiro não está à pressão do nível do mar. É como estar numa montanha, no máximo a cerca de 2400 metros.",
+   "fonte": "https://en.wikipedia.org/wiki/Cabin_pressurization"
+  },
+  {
+   "texto": "O Solar Impulse 2 deu a volta ao mundo só com energia do sol. A etapa mais longa, do Japão ao Havai, durou 117 horas e 52 minutos.",
+   "fonte": "https://en.wikipedia.org/wiki/Solar_Impulse"
+  },
+  {
+   "texto": "No rádio em inglês, o 9 diz-se \"niner\", para não se confundir com \"nein\", que é \"não\" em alemão.",
+   "fonte": "https://en.wikipedia.org/wiki/NATO_phonetic_alphabet"
+  },
+  {
+   "texto": "O primeiro voo comercial a jato com passageiros foi a 2 de maio de 1952, de Londres para Joanesburgo, num de Havilland Comet.",
+   "fonte": "https://en.wikipedia.org/wiki/De_Havilland_Comet"
+  },
+  {
+   "texto": "Os aeroportos às vezes mudam o número das pistas porque o norte magnético se vai deslocando. Londres Stansted passou de 05/23 para 04/22 em 2009.",
+   "fonte": "https://en.wikipedia.org/wiki/Runway"
+  },
+  {
+   "texto": "O Beluga é um avião da Airbus feito para transportar partes de outros aviões, como asas e secções de fuselagem. Foram construídos cinco deste modelo para a Airbus.",
+   "fonte": "https://en.wikipedia.org/wiki/Airbus_Beluga"
+  },
+  {
+   "texto": "Chuck Yeager foi o primeiro a passar a velocidade do som em voo nivelado, de forma confirmada, a 14 de outubro de 1947. Tinha duas costelas partidas, de uma queda a cavalo.",
+   "fonte": "https://en.wikipedia.org/wiki/Chuck_Yeager"
+  },
+  {
+   "texto": "O \"D\" de ADS-B quer dizer \"dependente\": o avião diz a posição que o seu próprio sistema de navegação calculou, e o radar só ouve.",
+   "fonte": "https://en.wikipedia.org/wiki/Automatic_Dependent_Surveillance%E2%80%93Broadcast"
+  },
+  {
+   "texto": "O primeiro voo livre de pessoas foi em balão, em Paris, a 21 de novembro de 1783. Durou 25 minutos.",
+   "fonte": "https://en.wikipedia.org/wiki/Montgolfier_brothers"
+  },
+  {
+   "texto": "As janelas do Boeing 787 escurecem eletronicamente, com cinco níveis à escolha.",
+   "fonte": "https://en.wikipedia.org/wiki/Boeing_787_Dreamliner"
+  },
+  {
+   "texto": "A partir do final dos anos 1970, os Concordes da Air France paravam na ilha de Santa Maria, nos Açores, para reabastecer a caminho de Caracas.",
+   "fonte": "https://en.wikipedia.org/wiki/Santa_Maria_Airport_(Azores)"
+  },
+  {
+   "texto": "A 12 de novembro de 1906, em Paris, o brasileiro Santos-Dumont voou 220 metros em 21 segundos com o seu avião 14-bis.",
+   "fonte": "https://en.wikipedia.org/wiki/Alberto_Santos-Dumont"
+  },
+  {
+   "texto": "O australiano David Warren imaginou, em 1953, um aparelho que gravasse os instrumentos e as vozes da cabina. O primeiro protótipo combinado é de 1958.",
+   "fonte": "https://en.wikipedia.org/wiki/Flight_recorder"
+  }
+ ]
+}

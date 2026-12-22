@@ -1,0 +1,70 @@
+/* Alcance da antena e recordes (antena.js) */
+.tool.an-tool { color: var(--pink-forte); }
+.tool.an-tool.on { color: #fff; }
+.antena { position: absolute; left: var(--e3); top: var(--e3); z-index: 600; width: 344px; max-height: calc(100% - 24px); overflow: hidden auto; scrollbar-width: thin; padding: var(--e3) var(--e4) var(--e4);
+  background: var(--panel-solid); border-radius: var(--r3); box-shadow: var(--shadow2); animation: surgir .2s ease; }
+.antena h3 { margin: var(--e4) 0 var(--e2); }
+.an-hero { display: flex; gap: var(--e4); margin-top: var(--e2); }
+.an-hero p { flex: 1; margin: 0; color: var(--muted); }
+.an-hero b { display: block; font: 800 34px/1.1 var(--titulo); letter-spacing: -.02em; color: var(--pink-forte); }
+.an-hero .mau b { color: var(--text); }
+.an-frase { margin: var(--e3) 0 0; }
+.antena .rec { width: 100%; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
+.antena .rec .t b { display: block; font-size: var(--t4); }
+.antena .rec > .i { transform: rotate(-90deg); color: var(--muted); }
+.an-raros { margin-top: var(--e3); }
+.an-raros > div { display: grid; gap: 2px; }
+.an-raros button { display: flex; justify-content: space-between; gap: var(--e3); min-height: 36px; align-items: center; padding: 0 var(--e2); border: 0; border-radius: var(--r1); background: none; color: inherit; text-align: left; }
+.an-raros button:hover { background: var(--bg); }
+.an-raros b { font-weight: 600; }
+.an-raros small { color: var(--muted); white-space: nowrap; }
+.an-faixas { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: var(--e3); }
+.an-nota { margin: var(--e3) 0 0; font-size: var(--t1); }
+.btn-volta { display: inline-flex; align-items: center; gap: var(--e1); min-height: 34px; padding: 0; border: 0; background: none; color: var(--pink-forte); font-weight: 600; }
+.btn-volta .i { transform: rotate(90deg); }
+.an-voo { margin-top: var(--e2); }
+.an-voo small { color: var(--muted); }
+.an-voo h2 { margin: 2px 0; font: 800 var(--t6)/1.1 var(--titulo); letter-spacing: -.02em; }
+.an-voo p { margin: 0; }
+.antena dl { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--e3); margin: var(--e3) 0; padding-top: var(--e3); border-top: 1px solid var(--border); font-size: var(--t2); }
+.antena dt { color: var(--muted); }
+.antena dd { margin: 0; text-align: right; }
+.antena .btn-main { width: 100%; }
+#btnAntenaPainel { width: 100%; margin-bottom: var(--e3); }
+
+/* cartão do avião: de onde vêm os dados */
+.card .hero .de-onde { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: var(--t2); }
+.card .hero .de-onde .i { width: 14px; height: 14px; }
+
+/* no mapa: só a antena, o alcance e os recordes */
+.antena-on :is(.leaflet-overlay-pane, .leaflet-marker-pane, .leaflet-shadow-pane, .plane-label, .pred-label, .avisos, #legend, .src-info) { display: none; }
+.antena-on .leaflet-base-pane { opacity: .7; }
+.an-dirs .b em { width: 54px; white-space: nowrap; }
+.an-dirs .b span { width: 76px; }
+/* o alcance é uma mancha só; as fatias por cima são invisíveis e servem para o rato e para o varrimento de entrada */
+.an-linha { fill: var(--pink); fill-opacity: .34; stroke: var(--pink-forte); }
+.an-linha.entra { animation: an-surge 1.6s ease backwards; }
+@keyframes an-surge { from { fill-opacity: 0; } }
+.an-fatia { fill: var(--pink); fill-opacity: 0; cursor: pointer; transition: fill-opacity .15s; }
+.an-fatia:hover { fill-opacity: .4; }
+.an-fatia.entra { animation: an-entra .6s ease; }
+@keyframes an-entra { 30% { fill-opacity: .75; } }
+.an-sombra { fill: #3b1a2d; fill-opacity: .3; }
+.an-anel { stroke: var(--muted); stroke-opacity: .55; }
+.an-raio { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.an-rasto { stroke: #ffc400; stroke-width: 4; fill: none; }
+.an-rasto-fundo { stroke: #3b1a2d; stroke-width: 7; fill: none; }
+.an-ponto { fill: #ffc400; fill-opacity: 1; stroke: #3b1a2d; stroke-width: 2.5; }
+.an-txt span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; text-align: center; }
+.an-km span { padding: 1px 6px; border-radius: var(--r1); background: var(--panel-solid); color: var(--muted); font-size: var(--t1); }
+.an-sombra-txt span { padding: 4px 10px; border-radius: var(--r2); background: #3b1a2d; color: #fff; font-size: var(--t2); }
+.an-sombra-txt b { display: block; font: 700 var(--t4) var(--titulo); }
+.an-pino { display: grid; place-items: center; border-radius: 50%; border: 2px solid #3b1a2d; background: #ffc400; color: #3b1a2d; box-shadow: var(--shadow); }
+.an-pino .i { width: 18px; height: 18px; }
+[data-theme="noite"] :is(.an-sombra) { fill: #000; fill-opacity: .5; }
+[data-theme="noite"] :is(.an-sombra-txt span, .an-ponto, .an-rasto-fundo) { stroke: #000; }
+@media (min-width: 1181px) { .antena-on .src-switch { left: calc(50% + 178px); } }
+@media (min-width: 641px) and (max-width: 1180px) { .antena { top: 72px; max-height: calc(100% - 84px); } }
+@media (max-width: 640px) {
+  .antena { left: var(--e2); right: var(--e2); top: auto; bottom: var(--e2); width: auto; max-height: 50%; }
+}

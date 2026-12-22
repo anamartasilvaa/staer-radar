@@ -1,0 +1,22 @@
+MODELOS 3D DOS AVIÕES
+
+Origem:   https://github.com/Flightradar24/fr24-3d-models
+Autores:  projeto FlightGear / FGMEMBERS, adaptados pelo Flightradar24
+Licença:  GNU GPL versão 2 (texto completo em LICENSE.txt)
+Ficheiros originais editáveis (.blend): pasta "source" do mesmo repositório
+
+Modelos usados: a320, b738, a333, b773, b789, b744, a380, e190, atr42, citation, pa28, heli
+
+Alterações feitas para o STAER Radar (dezembro de 2026):
+  - conversão de glTF 1.0 para glTF 2.0;
+  - peças juntas por textura e peças repetidas retiradas (para abrir mais depressa);
+  - pintura de fábrica retirada e texturas reduzidas: as cores de cada companhia são
+    aplicadas pelo site (static/modelos3d.js);
+  - modelos centrados no eixo da fuselagem.
+
+
+a320n.glb (A320 mais detalhado, usado com as pinturas das companhias)
+Origem:   https://github.com/legoboyvdlp/A320-family
+Licença:  GNU GPL versão 2
+Alterações: conversão de AC3D para glTF 2.0; ficaram só as peças de fora (sem cabina, trem de aterragem e peças
+interiores), com as duas pontas de asa e os quatro motores possíveis (CFM56, V2500, LEAP-1A e PW1100G).

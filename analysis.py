@@ -8,14 +8,19 @@ Setores com alcance muito inferior ao esperado indicam obstáculos
 """
 import time
 
+import antena
 import config
 import db
 import geo
 
 
 def coverage(sector_deg=5, hours=None, min_alt_ft=None, max_alt_ft=None, min_n=20):
-    q = "SELECT dist_km, bearing, alt, rssi FROM positions WHERE dist_km IS NOT NULL"
-    args = []
+    # as contas por setor são feitas pelo SQLite: ler as posições uma a uma em Python demorava vários segundos
+    n_sec = int(360 / sector_deg)
+    q = " FROM positions WHERE dist_km IS NOT NULL"
+    # só posições confirmadas por outra do mesmo avião (antena.py): uma isolada pode ser um erro de descodificação
+    so_confirmadas, args = antena.filtro_sql()
+    q += so_confirmadas
     if hours:
         q += " AND ts >= ?"
         args.append(time.time() - hours * 3600)
@@ -26,19 +31,15 @@ def coverage(sector_deg=5, hours=None, min_alt_ft=None, max_alt_ft=None, min_n=2
         q += " AND alt <= ?"
         args.append(max_alt_ft)
 
-    n_sec = int(360 / sector_deg)
     sec = [{"n": 0, "max_km": 0.0, "alt_at_max": None, "max_alt": 0, "rssi_sum": 0.0, "rssi_n": 0}
            for _ in range(n_sec)]
-    for r in db.get_conn().execute(q, args):
-        s = sec[int(r["bearing"] // sector_deg) % n_sec]
-        s["n"] += 1
-        if r["dist_km"] > s["max_km"]:
-            s["max_km"], s["alt_at_max"] = r["dist_km"], r["alt"]
-        if r["alt"] and r["alt"] > s["max_alt"]:
-            s["max_alt"] = r["alt"]
-        if r["rssi"] is not None:
-            s["rssi_sum"] += r["rssi"]
-            s["rssi_n"] += 1
+    setor = f"CAST(bearing / {float(sector_deg)} AS INTEGER) % {n_sec} AS i"
+    conn = db.get_conn()
+    for r in conn.execute(f"SELECT {setor}, COUNT(*) AS n, MAX(alt) AS alt, SUM(rssi) AS rs, COUNT(rssi) AS rn{q} GROUP BY i", args):
+        sec[r["i"]].update(n=r["n"], max_alt=max(r["alt"] or 0, 0), rssi_sum=r["rs"] or 0.0, rssi_n=r["rn"])
+    # com um só MAX(), o SQLite devolve a altitude da linha que tem a distância máxima
+    for r in conn.execute(f"SELECT {setor}, MAX(dist_km) AS d, alt{q} GROUP BY i", args):
+        sec[r["i"]].update(max_km=r["d"], alt_at_max=r["alt"])
 
     h_rx = config.RECEIVER.get("alt_m", 30)
     valid = sorted(s["max_km"] for s in sec if s["n"] >= min_n)

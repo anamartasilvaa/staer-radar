@@ -118,6 +118,8 @@ class Collector(threading.Thread):
 
     def poll(self):
         data = fetch_json(self.url)
+        if data.get("simulador"):
+            raise ValueError("a fonte é um simulador: só são aceites aviões verdadeiros")
         now = time.time()
         conn = db.get_conn()
         rx = config.RECEIVER

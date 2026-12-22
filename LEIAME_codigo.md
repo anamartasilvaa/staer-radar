@@ -16,7 +16,7 @@ Programa em Python que recolhe a informação do **dump1090** (`aircraft.json`),
 | `app.py` | 2 | Servidor web Flask + API REST + proxy no formato dump1090 |
 | `templates/`, `static/` | 2/3 | Mapa Leaflet/OSM, filtros, app PWA (manifest + service worker) |
 | `analysis.py`, `analise_cobertura.py` | 2 | Cobertura do recetor e deteção de obstruções (relatório) |
-| `simulador.py` | teste | Servidor dump1090 falso para testar/demonstrar sem o feed real |
+| `gerar_ceu.py`, `static/ceu.js`, `static/ceu.css`, `static/ceu_antena.json` | 2 | Vista do céu a partir da antena ou da localização de quem vê, com o relevo e a zona sem receção medida |
 
 ## Instalação
 
@@ -28,17 +28,11 @@ pip install -r requirements.txt
 
 ## Execução
 
-**Com o feed real** (substituir pelo link do enunciado):
+**Com o feed real** (substituir pelo link do recetor):
 ```bash
 python app.py --url "http://<servidor>/dump1090/data/aircraft.json"
 ```
 Abrir http://127.0.0.1:5000
-
-**Com o simulador** (sem acesso ao feed):
-```bash
-python simulador.py          # terminal 1  -> http://127.0.0.1:8081/data/aircraft.json
-python app.py                # terminal 2  -> http://127.0.0.1:5000
-```
 
 Opções úteis: `--interval 1`, `--no-enrich`, `--no-collector` (o coletor pode correr à parte com
 `python collector.py --url ...`). A posição da antena é lida do `receiver.json` do dump1090; se não
@@ -55,8 +49,12 @@ existir, usa `RECEIVER_LAT/LON/ALT_M` do `config.py`.
   Limpeza automática do histórico após `RETENTION_DAYS`.
 * **Completar a informação** (o Modo S não tem matrícula, tipo, companhia, origem nem destino):
   1. **Sem internet** – país de registo a partir dos blocos de endereços ICAO (Anexo 10 ICAO).
-  2. **adsbdb.com** – matrícula, tipo, fabricante, operador, foto; rota do voo pelo callsign.
-  3. **hexdb.io** – alternativa quando o adsbdb não conhece a aeronave/rota.
+  2. **Virtual Radar Server** ([standing-data](https://github.com/vradarserver/standing-data), licença
+     CC0) – rota do voo pelo callsign, e matrícula/tipo/operador das aeronaves que o adsbdb não
+     conhece. Os dados estão em `dados_vrs.db`; para os atualizar: `python gerar_dados_vrs.py`.
+  3. **adsbdb.com** – matrícula, tipo, fabricante, operador e foto. As rotas do adsbdb não são
+     usadas, porque os termos não deixam guardá-las sem autorização. As que já estavam guardadas
+     passam para a tabela `routes_antigas`, que o site não lê.
   Os pedidos são feitos numa thread à parte, com cache na BD (7 dias aeronave, 12 h rota) e
   pausa entre pedidos. Nota: as rotas são a rota *habitual* do callsign, não um plano de voo.
 * **Proxy**: `GET /data/aircraft.json` devolve os dados da BD local no formato do dump1090.
@@ -68,8 +66,16 @@ existir, usa `RECEIVER_LAT/LON/ALT_M` do `config.py`.
 * Clicar numa aeronave: detalhe (matrícula, tipo, rota, velocidade, RSSI…), trajeto recente
   colorido por altitude e rota planeada a tracejado.
 * **Filtros**: texto (callsign/hex/matrícula), **aeroporto de destino** e de origem, altitude
-  mín/máx, raio ao recetor (espaço aéreo de interesse), país, só com posição, esconder no solo,
+  mín/máx, raio ao recetor, **espaço aéreo oficial**, país, só com posição, esconder no solo,
   só emergências. Também disponíveis na API: `/api/aircraft?dest=LPPR&alt_min=10000`.
+* **Alcance da antena e recordes** (`antena.py`, botão "Alcance"): até onde a antena ouviu em cada direção (setores de
+  5 graus), as zonas de sombra e o avião mais distante, mais alto, mais rápido e mais raro. Usa só posições gravadas e
+  confirmadas por outra do mesmo avião. Parte de `antena_base.json` (refaz-se com `python antena.py`).
+* **Espaço aéreo oficial** (`espaco_aereo.py`): CTR, TMA, zonas restritas, etc. de Portugal e Espanha. Um avião
+  está dentro se a posição estiver no contorno e a altitude entre o chão e o teto do espaço. Os limites estão em
+  `espacos_aereos.json`, por isso não é preciso chave nem internet; para os atualizar: `python gerar_espacos.py`.
+  Dados do [openAIP](https://www.openaip.net), licença CC BY-NC 4.0. O openAIP não tem a FIR de Lisboa, e os
+  limites "acima do solo" são tratados como acima do mar.
 * Camada **Cobertura / obstruções**: alcance máximo observado por setor de 5°, horizonte rádio
   teórico e setores suspeitos de obstrução a vermelho.
 
@@ -128,7 +134,9 @@ ou `ngrok http 5000`. Se for pedido um **APK**, a PWA pode ser empacotada com o
 
 | Endpoint | Descrição |
 |---|---|
-| `GET /api/aircraft` | aeronaves atuais (filtros: `q, dest, origin, alt_min, alt_max, radius_km, country, hide_ground, only_pos, emergency, max_age`) |
+| `GET /api/aircraft` | aeronaves atuais (filtros: `q, dest, origin, alt_min, alt_max, radius_km, country, hide_ground, only_pos, emergency, espaco, max_age`) |
+| `GET /api/antena` | alcance por direção, sombras e recordes da antena |
+| `GET /api/espacos` | limites do espaço aéreo (contorno, chão, teto e classe) |
 | `GET /api/aircraft/<hex>` | detalhe |
 | `GET /api/track/<hex>?minutes=60` | trajeto |
 | `GET /api/airports` | aeroportos de origem/destino presentes agora |

@@ -1,0 +1,163 @@
+PINTURAS DAS COMPANHIAS (133 pinturas)
+
+Autores:  voluntários da comunidade do FlightGear (projetos FGMEMBERS e legoboyvdlp/A320-family)
+Licença:  GNU GPL versão 2 (texto completo em ../modelos/LICENSE.txt)
+Marcas:   os nomes e logótipos pertencem às companhias aéreas, que não estão ligadas a este site nem o autorizaram.
+          A licença GPL cobre o desenho feito pelos autores, não os direitos de marca.
+Atenção:  algumas companhias já mudaram de pintura; a que aparece pode não ser a mais recente.
+
+Alterações feitas para o STAER Radar (dezembro de 2026):
+  - conversão de PNG para WebP e redução para 2048 px (motores: 1024 px);
+  - A330-200 (as que têm "a330-200" na origem): fuselagem e deriva reajustadas às medidas do modelo do A330-300.
+
+Repositórios (https://github.com/...) e versão usada:
+  FGMEMBERS/a320-family  (0003814)
+  FGMEMBERS/737-800  (9126249)
+  FGMEMBERS/a330-200  (59a2273)
+  FGMEMBERS/a330-300  (7d93076)
+  FGMEMBERS/777  (371a354)
+  FGMEMBERS/787-9  (f58fce9)
+  FGMEMBERS/747-400  (887ff47)
+  FGMEMBERS/a380-omega  (0d1e6ad)
+  FGMEMBERS/e-jet-family  (45be9f8)
+  legoboyvdlp/A320-family-liveries  (55a6695)
+  legoboyvdlp/A320-family  (4fc5436)
+
+Licença de cada um: ficheiro COPYING ou LICENSE com a GPLv2 no repositório. O FGMEMBERS/777 não traz esse ficheiro;
+a GPLv2+ está indicada na página oficial do avião, https://wiki.flightgear.org/777
+No FGMEMBERS/a380-omega, o autor passou todo o trabalho para GPLv2 em 31 de maio de 2015 (License/README).
+
+Modelo    Código  Origem
+a320n     TAP     legoboyvdlp/A320-family-liveries/CFM-NEO/TAP (TAP Portugal (CS-TVD))
+a320n     EZY     legoboyvdlp/A320-family-liveries/CFM/EZY (easyJet (G-EZWC))
+a320n     DLH     legoboyvdlp/A320-family-liveries/PW-NEO/DLH (Lufthansa (D-AINK))
+a320n     BAW     legoboyvdlp/A320-family-liveries/IAE/BAW (British Airways (G-EUUC))
+a320n     IBE     legoboyvdlp/A320-family-liveries/CFM-NEO/IBE (Iberia (EC-MXY))
+a320n     IBS     legoboyvdlp/A320-family-liveries/CFM/IBS (Iberia Express (EC-MEG))
+a320n     SAS     legoboyvdlp/A320-family-liveries/CFM-NEO/SAS (Scandinavian (SE-ROJ))
+a320n     PGT     legoboyvdlp/A320-family-liveries/CFM-NEO/PGT (Pegasus (TC-NCN))
+a320n     AAL     legoboyvdlp/A320-family-liveries/CFM/AAL (American Airlines (N211US))
+a320n     ACA     legoboyvdlp/A320-family-liveries/CFM/ACA (Air Canada (C-FZQS))
+a320n     AFR     legoboyvdlp/A320-family-liveries/CFM/AFR (Air France (F-HBNJ))
+a320n     AVA     legoboyvdlp/A320-family-liveries/CFM/AVA (Avianca (N481AV))
+a320n     CFG     legoboyvdlp/A320-family-liveries/CFM/CFG (Condor (LZ-FBG))
+a320n     CSA     legoboyvdlp/A320-family-liveries/CFM/CSA (Czech Airlines (OK-HEU))
+a320n     CTN     legoboyvdlp/A320-family-liveries/CFM/CTN (Croatia Airlines (9A-CTJ))
+a320n     DAL     legoboyvdlp/A320-family-liveries/CFM/DAL (Delta Air Lines (N347NW))
+a320n     EDW     legoboyvdlp/A320-family-liveries/CFM/EDW (Edelweiss Air (HB-IHX))
+a320n     EIN     legoboyvdlp/A320-family-liveries/CFM/EIN (Aer Linugs (EI-DVN))
+a320n     ENT     legoboyvdlp/A320-family-liveries/CFM/ENT (Enter Air (LZ-MDO))
+a320n     EWG     legoboyvdlp/A320-family-liveries/CFM/EWE (Eurowings Europe (OE-IEU))
+a320n     FIN     legoboyvdlp/A320-family-liveries/CFM/FIN (Finnair (OH-LXH))
+a320n     TAM     legoboyvdlp/A320-family-liveries/CFM/TAM (LATAM Brazil (PR-MHM))
+a320n     ASL     legoboyvdlp/A320-family-liveries/IAE/ASL (Air Serbia (YU-APH))
+a320n     THY     legoboyvdlp/A320-family-liveries/IAE/THY (Turkish Airlines (TC-JUF))
+a320n     WZZ     legoboyvdlp/A320-family-liveries/IAE/WZZ (Wizz Air (HA-LWT))
+a320n     LDA     legoboyvdlp/A320-family-liveries/IAE/LDA (Lauda Europe (9H-LMG))
+a320n     SWR     legoboyvdlp/A320-family-liveries/PW-NEO/SWR (Swiss (HB-JDA))
+a320n     KZR     legoboyvdlp/A320-family-liveries/PW-NEO/KZR (Air Astana (P4-KBM))
+a320n     IGO     legoboyvdlp/A320-family-liveries/PW-NEO/IGO (IndiGo (VT-IVZ))
+a320n     JBU     legoboyvdlp/A320-family-liveries/IAE/JBU (jetBlue (N536JB))
+a320n     NKS     legoboyvdlp/A320-family-liveries/PW-NEO/NKS (Spirit Airlines (N903NK))
+a320n     VOI     legoboyvdlp/A320-family-liveries/PW-NEO/VOI (Volaris (XA-VSH))
+a320n     SBI     legoboyvdlp/A320-family-liveries/CFM/SBI (Siberian (VP-BCZ))
+a320n     CCA     legoboyvdlp/A320-family-liveries/IAE/CCA (Air China (B-8490))
+a320n     CES     legoboyvdlp/A320-family-liveries/CFM-NEO/CES (China Eastern Airlines (B-1292))
+a320n     ART     legoboyvdlp/A320-family-liveries/IAE/ART (SmartLynx (ES-SAM))
+a320n     ANA     legoboyvdlp/A320-family-liveries/PW-NEO/ANA (All Nippon Airways(JA212A))
+a320n     JST     legoboyvdlp/A320-family-liveries/IAE/JST (JetStar(VH-VFK))
+a320n     AUA     legoboyvdlp/A320-family/CFM/AUA (Austrian Airlines (OE-LBU))
+a320n     QTR     legoboyvdlp/A320-family/IAE/QTR (Qatar Airways (A7-AHW))
+a320      VLG     FGMEMBERS/a320-family/Models/Liveries/A320-211/VLG.png
+a320      AEE     FGMEMBERS/a320-family/Models/Liveries/A320-AEE.png
+a320      WHT     FGMEMBERS/a320-family/Models/Liveries/WHT.png
+b738      RYR     FGMEMBERS/737-800/Models/Liveries-800/RYR-800.png
+b738      KLM     FGMEMBERS/737-800/Models/Liveries-800/KLM.png
+b738      THY     FGMEMBERS/737-800/Models/Liveries-800/THY-800.png
+b738      AAL     FGMEMBERS/737-800/Models/Liveries-800/AAL.png
+b738      DAL     FGMEMBERS/737-800/Models/Liveries-800/DAL.png
+b738      UAL     FGMEMBERS/737-800/Models/Liveries-800/UAL.png
+b738      EXS     FGMEMBERS/737-800/Models/Liveries-800/Jet2.png
+b738      ASA     FGMEMBERS/737-800/Models/Liveries-800/N563AS.png
+b738      CMP     FGMEMBERS/737-800/Models/Liveries-800/CMP.png
+b738      MSR     FGMEMBERS/737-800/Models/Liveries-800/MSR new.png
+b738      QFA     FGMEMBERS/737-800/Models/Liveries-800/QFA-800.png
+b738      KAL     FGMEMBERS/737-800/Models/Liveries-800/KAL.png
+b738      GIA     FGMEMBERS/737-800/Models/Liveries-800/GIA.png
+b738      NOS     FGMEMBERS/737-800/Models/Liveries-800/NOS.png
+b738      AJA     FGMEMBERS/737-800/Models/Liveries-800/AJA.png
+a333      TAP     FGMEMBERS/a330-200/Models/Liveries/A330-223/TAP.png
+a333      AEA     FGMEMBERS/a330-200/Models/Liveries/A330-243/AEA.png
+a333      KLM     FGMEMBERS/a330-300/Models/Liveries/A330-303/KLM.png
+a333      SWR     FGMEMBERS/a330-300/Models/Liveries/A330-343/SWR.png
+a333      DLH     FGMEMBERS/a330-300/Models/Liveries/A330-343/DLH.png
+a333      THY     FGMEMBERS/a330-300/Models/Liveries/A330-343/THY.png
+a333      DAL     FGMEMBERS/a330-300/Models/Liveries/A330-323/DAL.png
+a333      AAL     FGMEMBERS/a330-200/Models/Liveries/A330-243/AAL.png
+a333      TSC     FGMEMBERS/a330-200/Models/Liveries/A330-243/TSC.png
+a333      EDW     FGMEMBERS/a330-300/Models/Liveries/A330-343/EDW.png
+a333      VIR     FGMEMBERS/a330-300/Models/Liveries/A330-343/VIR.png
+a333      QTR     FGMEMBERS/a330-300/Models/Liveries/A330-303/QTR.png
+a333      ETD     FGMEMBERS/a330-200/Models/Liveries/A330-243/ETD.png
+a333      AFR     FGMEMBERS/a330-200/Models/Liveries/A330-203/AFR.png
+a333      AZU     FGMEMBERS/a330-200/Models/Liveries/A330-243/AZL.png
+a333      CPA     FGMEMBERS/a330-300/Models/Liveries/A330-343/CPA.png
+a333      CSN     FGMEMBERS/a330-300/Models/Liveries/A330-343/CSN.png
+a333      CCA     FGMEMBERS/a330-300/Models/Liveries/A330-343/CCA.png
+a333      CES     FGMEMBERS/a330-300/Models/Liveries/A330-343/CES2.png
+a333      KAL     FGMEMBERS/a330-300/Models/Liveries/A330-323/KAL.png
+a333      MSR     FGMEMBERS/a330-300/Models/Liveries/A330-343/MSR.png
+a333      SVA     FGMEMBERS/a330-300/Models/Liveries/A330-343/SVA.png
+a333      SIA     FGMEMBERS/a330-300/Models/Liveries/A330-343/SIA.png
+a333      THA     FGMEMBERS/a330-300/Models/Liveries/A330-343/THA.png
+a333      GIA     FGMEMBERS/a330-200/Models/Liveries/A330-243/GIA.png
+a333      HAL     FGMEMBERS/a330-200/Models/Liveries/A330-243/HAL.png
+a333      FIN     FGMEMBERS/a330-300/Models/Liveries/A330-303/FIN.png
+a333      MEA     FGMEMBERS/a330-200/Models/Liveries/A330-243/MEA.png
+a333      DAH     FGMEMBERS/a330-200/Models/Liveries/A330-203/DAH.png
+a333      HVN     FGMEMBERS/a330-200/Models/Liveries/A330-223/HVN.png
+b773      AFR     FGMEMBERS/777/Models/Liveries-300/AFR.png
+b773      UAE     FGMEMBERS/777/Models/Liveries-300/UAE.png
+b773      QTR     FGMEMBERS/777/Models/Liveries-300/QTR.png
+b773      KLM     FGMEMBERS/777/Models/Liveries-300/KLM-New-livery.png
+b773      BAW     FGMEMBERS/777/Models/Liveries-300/BAW.png
+b773      AAL     FGMEMBERS/777/Models/Liveries-300/AAL.png
+b773      THY     FGMEMBERS/777/Models/Liveries-300/THY.png
+b773      SIA     FGMEMBERS/777/Models/Liveries-300/SIA.png
+b773      ETD     FGMEMBERS/777/Models/Liveries-300/ETD.png
+b773      SVA     FGMEMBERS/777/Models/Liveries-300/SVA.png
+b773      EVA     FGMEMBERS/777/Models/Liveries-300/EVA.png
+b773      JAL     FGMEMBERS/777/Models/Liveries-300/JAL.png
+b773      ANA     FGMEMBERS/777/Models/Liveries-300/ANA.png
+b789      ACA     FGMEMBERS/787-9/Models/Liveries/ACA-new-livery.png
+b789      BAW     FGMEMBERS/787-9/Models/Liveries/BAW.png
+b789      ETD     FGMEMBERS/787-9/Models/Liveries/ETD.png
+b789      HVN     FGMEMBERS/787-9/Models/Liveries/HVN.png
+b789      JAL     FGMEMBERS/787-9/Models/Liveries/JAL.png
+b789      KLM     FGMEMBERS/787-9/Models/Liveries/KLM.png
+b789      UAL     FGMEMBERS/787-9/Models/Liveries/UAL.png
+b789      VIR     FGMEMBERS/787-9/Models/Liveries/VRA.png
+b789      QFA     FGMEMBERS/787-9/Models/Liveries/QAN.png
+b789      ANZ     FGMEMBERS/787-9/Models/Liveries/ANZ.png
+b744      DLH     FGMEMBERS/747-400/Models/Liveries/DLH.png
+b744      KAL     FGMEMBERS/747-400/Models/Liveries/KAL.png
+b744      CCA     FGMEMBERS/747-400/Models/Liveries/CCA.png
+b744      GTI     FGMEMBERS/747-400/Models/Liveries/ATL.png
+b744      ELY     FGMEMBERS/747-400/Models/Liveries/ELY.png
+b744      SVA     FGMEMBERS/747-400/Models/Liveries/SVA.png
+a380      UAE     FGMEMBERS/a380-omega/Models/Liveries/A6-EDA.png
+a380      DLH     FGMEMBERS/a380-omega/Models/Liveries/D-AIMB.png
+a380      ETD     FGMEMBERS/a380-omega/Models/Liveries/ETD.png
+a380      BAW     FGMEMBERS/a380-omega/Models/Liveries/G-XLEA.png
+a380      SIA     FGMEMBERS/a380-omega/Models/Liveries/9V-5KA.png
+a380      QFA     FGMEMBERS/a380-omega/Models/Liveries/VH-OQB.png
+e190      KLM     FGMEMBERS/e-jet-family/Models/Liveries/ERJ190/KLC.png
+e190      LOT     FGMEMBERS/e-jet-family/Models/Liveries/ERJ195/LOT.png
+e190      DLH     FGMEMBERS/e-jet-family/Models/Liveries/ERJ190/Lufthansa.png
+e190      HOP     FGMEMBERS/e-jet-family/Models/Liveries/ERJ190/HOP.png
+e190      AEA     FGMEMBERS/e-jet-family/Models/Liveries/ERJ195/AirEuropa.png
+e190      AZU     FGMEMBERS/e-jet-family/Models/Liveries/ERJ190/Azul.png
+e190      FIN     FGMEMBERS/e-jet-family/Models/Liveries/ERJ190/Finnair.png
+e190      DLA     FGMEMBERS/e-jet-family/Models/Liveries/ERJ195/DLA.png
+e190      KZR     FGMEMBERS/e-jet-family/Models/Liveries/ERJ190/KZR.png
+e190      JBU     FGMEMBERS/e-jet-family/Models/Liveries/ERJ190/N178JB.png

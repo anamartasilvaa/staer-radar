@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS positions (
 CREATE INDEX IF NOT EXISTS idx_pos_hex_ts ON positions(hex, ts);
 CREATE INDEX IF NOT EXISTS idx_pos_ts ON positions(ts);
 
--- Rotas por callsign (origem/destino) obtidas de APIs externas
+-- Rotas por callsign (origem/destino), ver enrich.py
 CREATE TABLE IF NOT EXISTS routes (
     callsign TEXT PRIMARY KEY,
     airline TEXT,
@@ -83,6 +83,30 @@ def init_db():
     conn = get_conn()
     conn.executescript(SCHEMA)
     conn.commit()
+
+
+def arquivar_fontes_antigas():
+    """Passa para tabelas à parte (routes_antigas, aircraft_antigas) as rotas que não são do Virtual
+    Radar Server e os dados de aeronaves do hexdb. Nada se perde, mas o site deixa de os mostrar.
+    Pode correr mais do que uma vez."""
+    conn = get_conn()
+    antigas = "enrich_source='hexdb' OR (enrich_source='none' AND registration IS NOT NULL)"
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("CREATE TABLE IF NOT EXISTS routes_antigas AS SELECT * FROM routes WHERE 0")
+        conn.execute("CREATE TABLE IF NOT EXISTS aircraft_antigas AS SELECT * FROM aircraft WHERE 0")
+        conn.execute("INSERT INTO routes_antigas SELECT * FROM routes WHERE source IS NOT 'vrs' AND source IS NOT 'none'")
+        n = conn.execute("DELETE FROM routes WHERE source IS NOT 'vrs'").rowcount
+        conn.execute(f"INSERT INTO aircraft_antigas SELECT * FROM aircraft WHERE {antigas}")
+        conn.execute(f"""UPDATE aircraft SET registration=NULL, icao_type=NULL, type_name=NULL,
+                             manufacturer=NULL, owner=NULL, photo_url=NULL, enriched_at=NULL, enrich_source=NULL
+                         WHERE {antigas}""")
+        if n:       # aviões sem resultado nas fontes antigas: procurar já na nova
+            conn.execute("UPDATE aircraft SET enriched_at=NULL WHERE enrich_source='none'")
+        conn.commit()
+    except sqlite3.Error:
+        conn.rollback()
+        raise
 
 
 def set_meta(key, value):
