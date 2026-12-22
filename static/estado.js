@@ -14,7 +14,7 @@ function filtrosAtivos() {
   const v = (id) => $(id).value.trim(), out = [];
   const tipo = { comercial: "só aviões", small: "só avionetas", heli: "só helicópteros" }[$("fType").value];
   if (tipo) out.push(tipo);
-  if (v("fQ")) out.push(`procura “${v("fQ")}”`);
+  if (v("fQ")) out.push(`pesquisa “${v("fQ")}”`);
   if (v("fOrig")) out.push("origem " + v("fOrig").toUpperCase());
   if (v("fDest")) out.push("destino " + v("fDest").toUpperCase());
   const a = +$("fAltMin").value, b = +$("fAltMax").value;
@@ -70,21 +70,21 @@ function textoAviso(causa) {
   const d = E.d, ts = d && hora(estadoFonte(d).ts), local = S.src === "prof";
   switch (causa) {
     case "servidor": return ["plug-zap", "O servidor está desligado",
-      (NO_PC ? `Abre o <b>iniciar_staer.bat</b> no PC e deixa a janela preta aberta. Esta página volta a ligar-se sozinha.`
-        : "Pode estar a arrancar, o que pode demorar um minuto. Se continuar assim, recarrega a página.")
-      + (S.ac.size ? ` Os aviões que vês no mapa estão parados${ts ? " desde as " + ts : ""}.` : ""), ["tentar"]];
+      (NO_PC ? `Para o ligar: abrir o <b>iniciar_staer.bat</b> no PC e deixar a janela preta aberta. Esta página volta a ligar-se sozinha.`
+        : "Pode estar a arrancar, o que pode demorar um minuto. Se continuar assim, convém recarregar a página.")
+      + (S.ac.size ? ` Os aviões no mapa estão parados${ts ? " desde as " + ts : ""}.` : ""), ["tentar"]];
     case "fonte": return local
-      ? ["radio-tower", "A antena não responde", `O servidor está ligado, mas não recebe dados da antena${ts ? " desde as " + ts : ""}. Não é dos teus filtros. Confirma a internet ou espera um pouco.`, ["rede"]]
-      : ["globe", "A Rede mundial não responde", "O serviço que dá os aviões falhou agora. Espera uns minutos ou muda de fonte.", ["local"]];
+      ? ["radio-tower", "A antena não responde", `O servidor está ligado, mas não recebe dados da antena${ts ? " desde as " + ts : ""}. Não é por causa dos filtros. Pode ser da internet ou uma falha passageira.`, ["rede"]]
+      : ["globe", "A Rede mundial não responde", "O serviço que dá os aviões falhou agora. Costuma voltar em poucos minutos. Também é possível mudar de fonte.", ["local"]];
     case "ligar": return ["loader", "A ligar à fonte dos aviões…", "Costuma demorar poucos segundos.", []];
     case "filtros": {
       const n = d.total_pos, l = filtrosAtivos();
-      return ["filter-x", `${n === 1 ? "Há 1 avião, mas os teus filtros escondem-no" : `Há ${nf(n)} aviões, mas os teus filtros escondem-nos todos`}`,
+      return ["filter-x", `${n === 1 ? "Há 1 avião, mas os filtros escondem-no" : `Há ${nf(n)} aviões, mas os filtros escondem-nos todos`}`,
         `${l.length === 1 ? "Filtro ligado" : l.length + " filtros ligados"}: <b>${esc(l.join(" · "))}</b>`, ["limpar"]];
     }
     case "semposicao": return ["map-pin", "Nenhum avião com posição agora",
       `A antena ouve ${nf(d.total)} ${d.total === 1 ? "avião, mas ele não diz" : "aviões, mas nenhum diz"} onde está, por isso não aparece no mapa.`, ["rede"]];
-    case "fora": return ["compass", "Não há aviões nesta parte do mapa", local ? "Estão fora do que estás a ver." : "Arrasta o mapa ou afasta-o para veres mais.", [local ? "casa" : "afastar"]];
+    case "fora": return ["compass", "Não há aviões nesta parte do mapa", local ? "Estão fora da zona visível." : "Arrastar ou afastar o mapa mostra mais.", [local ? "casa" : "afastar"]];
     case "zona": return local
       ? ["moon-star", "Sem aviões ao alcance da antena", "Está tudo a funcionar. É normal, sobretudo de noite.", ["rede"]]
       : ["moon-star", "Sem aviões nesta zona", "Está tudo a funcionar, mas ninguém está a voar aqui agora.", ["afastar"]];

@@ -89,9 +89,7 @@ header > * { position: relative; z-index: 1; }
 .logo { display: flex; align-items: center; gap: var(--e3); white-space: nowrap; }
 .logo h1 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
 .logo small { font-size: var(--t1); font-weight: 500; }
-.marca { width: 46px; height: 38px; }
-.marca .nuvem { fill: #fff; }
-.marca .onda { fill: none; stroke: var(--ceu-texto); stroke-width: 2.4; stroke-linecap: round; }
+.marca { width: 50px; height: 50px; flex: none; }
 .search { flex: 1; max-width: 400px; display: flex; align-items: center; gap: var(--e2); height: 40px; padding: 0 var(--e3); border-radius: var(--r2); background: var(--panel-solid); color: var(--muted); }
 .search:focus-within { box-shadow: 0 0 0 3px var(--ceu-texto); }
 .search input { flex: 1; min-width: 0; width: 100%; height: 100%; border: 0; outline: none; background: none; color: var(--text); }

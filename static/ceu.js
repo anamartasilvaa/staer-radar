@@ -296,8 +296,8 @@
   let legendaAntes = "";
   function legenda(tudo) {
     const eu = C.modo === "eu", cor = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
-    const h = (tudo ? "<b>O céu todo, como se estivesses de costas no chão</b><p>O centro é por cima da cabeça. A borda é o horizonte.</p>"
-      : `<b>${eu ? (C.bussola ? "Estás virado para " : "Vista para ") : "Vista da antena para "}${ponto(C.az)}</b><p>${eu ? "O avião com o círculo é o que está " + (C.titulo || "mais perto de ti") + ". " : ""}<span${eu ? ' class="ceu-longe"' : ""}>Quanto mais longe está um avião, mais perto do chão parece.</span></p>`)
+    const h = (tudo ? "<b>O céu todo, como se vê deitado de costas no chão</b><p>O centro é por cima da cabeça. A borda é o horizonte.</p>"
+      : `<b>${eu ? (C.bussola ? "Direção atual: " : "Vista para ") : "Vista da antena para "}${ponto(C.az)}</b><p>${eu ? "O avião com o círculo é o que está " + (C.titulo || "mais perto deste local") + ". " : ""}<span${eu ? ' class="ceu-longe"' : ""}>Quanto mais longe está um avião, mais perto do chão parece.</span></p>`)
       + (eu ? "" : `<p class="ceu-cores">${cor(AMARELO, "a antena ouve")}${cor(CINZA, "está no ar, mas a antena não ouve")}</p>`);
     const bt = $("ceu").querySelector(".ceu-segue"), t = !eu || !temBussola() ? "" : C.bussola ? "Parar de rodar com o telemóvel" : "Rodar com o telemóvel";
     if (bt.textContent !== t) { bt.textContent = t; bt.classList.toggle("hidden", !t); }
@@ -384,13 +384,13 @@
   const avisar = (html, centro = true) => { C.aviso = html; C.avisoCentro = centro; painel(); };
   function pedirLocal() {
     if (!isSecureContext || !navigator.geolocation) {
-      return avisar(`O browser só dá a localização em páginas <b>https</b> ou no próprio PC. Usa o site online, ou o centro do mapa.`);
+      return avisar(`O browser só dá a localização em páginas <b>https</b> ou no próprio PC. Alternativas: o site online ou o centro do mapa.`);
     }
-    avisar("À espera da tua localização. Se o browser perguntar, carrega em <b>Permitir</b>.");
+    avisar("À espera da localização. Se o browser perguntar, a opção certa é <b>Permitir</b>.");
     navigator.geolocation.getCurrentPosition(
       (p) => usarLocal(p.coords.latitude, p.coords.longitude, p.coords.accuracy),
-      (e) => avisar(e.code === 1 ? "Não deste autorização para usar a localização. Podes mudar isso no cadeado ao lado do endereço, ou usar o centro do mapa."
-        : "O browser não conseguiu saber onde estás. Tenta outra vez ou usa o centro do mapa."),
+      (e) => avisar(e.code === 1 ? "Sem autorização para usar a localização. Muda-se no cadeado ao lado do endereço. Também dá para usar o centro do mapa."
+        : "O browser não conseguiu obter a localização. Dá para tentar outra vez ou usar o centro do mapa."),
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
   }
   async function usarLocal(lat, lon, precisao = null) {
@@ -414,8 +414,8 @@
     const min = Math.hypot(x + vx * t, y + vy * t);
     if (t < 20) return "Está a afastar-se.";
     if (t > 1200) return "Está a aproximar-se.";
-    if (min > v.km * 0.9) return "Está agora no ponto mais perto de ti.";
-    return `Se mantiver o rumo, passa a ${nf(min)} km de ti daqui a <b>${t < 60 ? "menos de 1" : nf(t / 60)} min</b>.`;
+    if (min > v.km * 0.9) return "Está agora no ponto mais perto deste local.";
+    return `Se mantiver o rumo, passa a ${nf(min)} km deste local daqui a <b>${t < 60 ? "menos de 1" : nf(t / 60)} min</b>.`;
   }
   const linha = (v) => `<button class="ceu-li${v.a.hex === C.sel ? " sel" : ""}${C.modo === "antena" && v.a.ouvido === 0 ? " mudo" : ""}" data-hex="${esc(v.a.hex)}"><b>${esc(nome(v.a))}</b><span>${ponto(v.az)}</span><em>${nf(v.reta)} km</em></button>`;
   function cartao(v, titulo) {
@@ -452,15 +452,15 @@
     let h = "";
     if (C.aviso) h += `<div class="ceu-aviso"><p>${C.aviso}</p>${!C.avisoCentro || /Permitir/.test(C.aviso) ? "" : `<button class="btn btn-line" data-centro>${ic("crosshair")}Usar o centro do mapa</button>`}</div>`;
     if (C.falhas >= 2) h += `<div class="ceu-aviso"><p>O servidor não responde. O céu está parado.</p></div>`;
-    else if (C.pronta && !C.antenaOk && !eu) h += `<div class="ceu-aviso"><p>A antena não responde agora. Os aviões que vês são da rede mundial.</p></div>`;
+    else if (C.pronta && !C.antenaOk && !eu) h += `<div class="ceu-aviso"><p>A antena não responde agora. Os aviões mostrados são da rede mundial.</p></div>`;
     else if (C.pronta && !C.redeOk) h += `<div class="ceu-aviso"><p>A rede mundial não responde agora. ${eu ? "Só aparecem aviões ouvidos pela antena local." : "Só aparecem os aviões que a antena ouve."}</p></div>`;
     if (!C.pronta) h += `<p class="muted">A ler os aviões que estão no ar…</p>`;
     else if (eu) {
       const cima = porCima(l), v = principal(l);
-      C.titulo = !v || v === cima ? "por cima de ti" : esc1 ? "escolhido" : "mais perto de ti";
-      h += v ? cartao(v, esc1 && v !== cima ? "Avião escolhido" : v === cima ? "Por cima de ti agora" : `Mais perto de ti${cima ? "" : ". Por cima não há nenhum"}`) : `<p>Não há aviões a menos de ${ALCANCE_KM} km de ti.</p>`;
+      C.titulo = !v || v === cima ? "por cima deste local" : esc1 ? "escolhido" : "mais perto deste local";
+      h += v ? cartao(v, esc1 && v !== cima ? "Avião escolhido" : v === cima ? "Por cima deste local agora" : `Mais perto deste local${cima ? "" : ". Por cima não há nenhum"}`) : `<p>Não há aviões a menos de ${ALCANCE_KM} km deste local.</p>`;
       const so = sol(C.eu);
-      if (!C.bussola) h += `<p>${temBussola() ? "Carrega em <b>Rodar com o telemóvel</b> para a vista virar contigo." : "O computador não sabe para que lado estás virado: escolhe nos botões por baixo do céu."}${so.el > 3 ? ` Para te orientares, o Sol está agora a <b>${ponto(so.az)}</b>.` : ""}</p>`;
+      if (!C.bussola) h += `<p>${temBussola() ? "O botão <b>Rodar com o telemóvel</b> faz a vista acompanhar o movimento." : "O computador não tem bússola: a direção escolhe-se nos botões por baixo do céu."}${so.el > 3 ? ` Para orientação, o Sol está agora a <b>${ponto(so.az)}</b>.` : ""}</p>`;
       const p = C.eu.precisao;
       h += `<p class="muted">${p == null ? "A usar o centro do mapa." : `Localização com margem de ${p < 1000 ? nf(p) + " m" : nf(p / 1000, 1) + " km"}.${p > 2000 ? " No telemóvel é muito mais certa." : ""}`} Não é guardada.${C.eu.semRelevo ? " Sem relevo: o mapa do terreno não respondeu." : ""}</p>`;
     } else {
@@ -471,7 +471,7 @@
       if (C.perdas.length) h += `<h4>A antena acabou de perder</h4>${C.perdas.map((p) => `<button class="ceu-li" data-hex="${esc(p.hex)}"><b>${esc(p.nome)}</b><span>${ponto(p.az)}</span><em>${hora(p.ts, false)}</em></button>`).join("")}`;
       h += porque();
     }
-    if (C.pronta && l.length) h += `<h4>Mais perto ${eu ? "de ti" : "da antena"}</h4>${l.slice(0, 5).map(linha).join("")}`;
+    if (C.pronta && l.length) h += `<h4>Mais perto ${eu ? "deste local" : "da antena"}</h4>${l.slice(0, 5).map(linha).join("")}`;
     if (h !== htmlAntes) { htmlAntes = h; const y = caixa.scrollTop; caixa.innerHTML = h; caixa.scrollTop = y;
       const det = caixa.querySelector("details"); if (det) det.ontoggle = () => { C.porque = det.open; }; }
   }
@@ -537,13 +537,13 @@
     limites();
   }
   async function seguir() {
-    if (!isSecureContext) return avisar("O telemóvel só dá a bússola em páginas <b>https</b>. Usa o site online, ou escolhe a direção nos botões por baixo do céu.", false);
+    if (!isSecureContext) return avisar("O telemóvel só dá a bússola em páginas <b>https</b>. Alternativas: o site online ou os botões por baixo do céu.", false);
     try {
-      if (DeviceOrientationEvent.requestPermission && (await DeviceOrientationEvent.requestPermission()) !== "granted") return avisar("Não deste autorização para usar a bússola. Escolhe a direção nos botões por baixo do céu.", false);
-    } catch (e) { return avisar("O telemóvel não deixou usar a bússola. Escolhe a direção nos botões por baixo do céu.", false); }
+      if (DeviceOrientationEvent.requestPermission && (await DeviceOrientationEvent.requestPermission()) !== "granted") return avisar("Sem autorização para usar a bússola. A direção escolhe-se nos botões por baixo do céu.", false);
+    } catch (e) { return avisar("O telemóvel não deixou usar a bússola. A direção escolhe-se nos botões por baixo do céu.", false); }
     C.bussola = true; C.leu = false; C.acerto = null; C.aviso = null; C.suja = true; painel();
     for (const n of ["deviceorientationabsolute", "deviceorientation"]) addEventListener(n, virar);
-    setTimeout(() => { if (C.bussola && !C.leu) { largarBussola(); avisar("Este aparelho não tem bússola, ou o browser não a dá. Escolhe a direção nos botões por baixo do céu.", false); } }, 3000);
+    setTimeout(() => { if (C.bussola && !C.leu) { largarBussola(); avisar("Este aparelho não tem bússola, ou o browser não a dá. A direção escolhe-se nos botões por baixo do céu.", false); } }, 3000);
   }
   function largarBussola() {
     if (!C.bussola) return;
@@ -583,7 +583,7 @@
   /* ------------------------------------------------------------ abrir e fechar */
   function montar() {
     const d = document.createElement("div"); d.id = "ceu"; d.className = "hidden"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Vista do céu");
-    d.innerHTML = `<div class="ceu-tela"><canvas tabindex="0" aria-label="Céu com os aviões. Arrasta para rodar."></canvas>
+    d.innerHTML = `<div class="ceu-tela"><canvas tabindex="0" aria-label="Céu com os aviões. Arrastar para rodar."></canvas>
         <div class="ceu-cima"><div class="ceu-frase"></div><button class="btn btn-main ceu-segue hidden" data-bussola></button></div><button class="ceu-seta hidden"></button>
         <div class="ceu-bar"><button data-ir="0">Norte</button><button data-ir="90">Leste</button><button data-ir="180">Sul</button><button data-ir="270">Oeste</button><i></i><button data-tudo>Céu todo</button><i></i>
           <button data-zoom="0.8" aria-label="Aproximar">${ic("plus")}</button><button data-zoom="1.25" aria-label="Afastar">${ic("minus")}</button></div></div>

@@ -867,7 +867,7 @@ function renderCard() {
       <div class="track"><i style="width:${(prog ?? 0.5) * 100}%"></i><span style="left:${(prog ?? 0.5) * 100}%">${ic("plane")}</span></div>
       <div class="ap"><b>${code(a.dest)}</b><small>${esc(a.dest?.city || "")}</small></div>
     </div>` : ""}
-    <div class="livery" title="${real ? "Pintura feita pela comunidade do FlightGear" : "Cores da companhia, aproximadas"}. Arrasta para rodar">
+    <div class="livery" title="${real ? "Pintura feita pela comunidade do FlightGear" : "Cores da companhia, aproximadas"}. Arrastar para rodar">
       <div class="mini-caixa">${planeSideSvg(a)}</div>
       <div class="livery-cap"><span><b>${esc(liv.n)}</b><br>${esc(CLASS_NAME[planeClass(a)])}</span>${S.selected && a.lat != null && !in3D() ? `<button class="mini3d" title="Ver este avião a voar no mapa 3D">${ic("box")}Ver a voar em 3D</button>` : ""}</div>
     </div>
@@ -931,7 +931,7 @@ $("meteo").addEventListener("click", (e) => {
 function barsHtml(rows, label) {
   const max = Math.max(1, ...rows.map((r) => r.n));
   return rows.map((r) => `<div class="b"><span>${label(r)}</span><div><i style="width:${(r.n / max) * 100}%"></i></div><em>${r.n}</em></div>`).join("")
-    || `<p class="muted">Ainda sem dados – deixa o radar a recolher um bocado.</p>`;
+    || `<p class="muted">Ainda sem dados. O radar precisa de algum tempo a recolher.</p>`;
 }
 function drawCharts(st) {
   // aviões diferentes por hora
@@ -1064,7 +1064,7 @@ const cad = (() => {
   } catch (e) { /* browser sem estes nomes: fica como estava */ }
   const n = (o) => Object.keys(o).length;
   const BADGES = [
-    { id: "first", em: "eye", name: "Primeiro avistamento", desc: "Vê o teu primeiro avião", goal: 1, val: () => n(st.seen) },
+    { id: "first", em: "eye", name: "Primeiro avistamento", desc: "Ver o primeiro avião", goal: 1, val: () => n(st.seen) },
     { id: "clouds", em: "cloud", name: "Acima das nuvens", desc: "Um avião a 40 000 ft ou mais", test: (a) => a.alt >= 40000 && !a.on_ground },
     { id: "low", em: "plane-landing", name: "Voo rasante", desc: "Um avião no ar abaixo de 3 000 ft", test: (a) => a.alt != null && a.alt <= 3000 && !a.on_ground && a.lat != null },
     { id: "fast", em: "rocket", name: "Foguete", desc: "Velocidade acima de 950 km/h", test: (a) => a.gs >= 513 },
@@ -1115,7 +1115,7 @@ const cad = (() => {
       const b = list[0];
       toast(`Autocolante desbloqueado: <b>${b.name}</b><small>${b.desc}</small>`, { icone: b.em, kind: "badge-t", onClick: () => openTab("caderneta") });
     } else {
-      toast(`Desbloqueaste <b>${list.length} autocolantes</b>!<small>${list.map((b) => b.name).join(", ")}</small>`, { icone: "award", kind: "badge-t", onClick: () => openTab("caderneta") });
+      toast(`<b>${list.length} autocolantes</b> desbloqueados!<small>${list.map((b) => b.name).join(", ")}</small>`, { icone: "award", kind: "badge-t", onClick: () => openTab("caderneta") });
     }
     SFX.badge();
   }
@@ -1379,7 +1379,7 @@ function setSrc(src, announce = true) {
   if (announce) {
     SFX.pop();
     toast(src === "rede"
-      ? "Aviões do mundo inteiro<small>aproxima o mapa para os veres ao vivo</small>"
+      ? "Aviões do mundo inteiro<small>aproximar o mapa mostra-os ao vivo</small>"
       : "Antena local<small>usada no histórico e na cobertura</small>",
     { icone: src === "rede" ? "globe" : "radio-tower" });
   }

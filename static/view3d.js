@@ -320,10 +320,10 @@ function ringsGeoJSON(rx) {
 /* ------------------------------------------------------------ interface */
 const TOUCH = matchMedia("(pointer: coarse)").matches;
 const HINTS = {
-  free: TOUCH ? "1 dedo move · 2 dedos aproximam, rodam e inclinam · toca num avião para o seguir"
-    : "Arrasta para mover · roda do rato para aproximar · botão direito para inclinar · clica num avião para o seguir",
-  follow: TOUCH ? "Arrasta para rodar à volta do avião · 2 dedos para aproximar"
-    : "Arrasta para rodar à volta do avião · roda do rato para aproximar · Esc para sair",
+  free: TOUCH ? "1 dedo move · 2 dedos aproximam, rodam e inclinam · tocar num avião para o seguir"
+    : "Arrastar para mover · roda do rato para aproximar · botão direito para inclinar · clicar num avião para o seguir",
+  follow: TOUCH ? "Arrastar para rodar à volta do avião · 2 dedos para aproximar"
+    : "Arrastar para rodar à volta do avião · roda do rato para aproximar · Esc para sair",
 };
 function ui() {
   const wrap = document.createElement("div");
@@ -528,7 +528,7 @@ function followSomething() {
     if (d < bd) { bd = d; best = hex; }
   }
   if (best) select(best);
-  else toast("Não há aviões para seguir agora<small>experimenta a Rede mundial</small>", { icone: "moon-star" });
+  else toast("Não há aviões para seguir agora<small>há mais na Rede mundial</small>", { icone: "moon-star" });
 }
 // chamado pelo app.js sempre que se escolhe um avião (na lista, no mapa 3D ou no Tour)
 export function follow() {

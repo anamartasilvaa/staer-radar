@@ -1,10 +1,10 @@
 // Service worker da app (Fase 3): permite instalar a app e abrir a interface sem rede.
 // Interface -> rede primeiro, cache se estiver offline; API -> sempre rede (tempo real).
-const CACHE = "staer-v21";
+const CACHE = "staer-v23";
 const SHELL = [
   "/", "/static/style.css", "/static/app.js", "/static/liveries.js", "/static/mundo.js", "/static/estado.js", "/static/espaco.js", "/static/antena.js", "/static/antena.css", "/static/icones.js", "/static/mapabase.js", "/static/curiosidades.js", "/static/curiosidades.json", "/static/radio.js", "/static/ceu.js", "/static/ceu.css", "/static/ceu_antena.json",
   "/static/fontes/figtree-latin-wght-normal.woff2", "/static/fontes/bricolage-grotesque-latin-wght-normal.woff2", "/manifest.webmanifest",
-  "/static/icons/icon-192.png", "/static/icons/icon-512.png",
+  "/static/icons/icon-192.png", "/static/icons/icon-512.png", "/static/icons/favicon.svg",
   "/static/vendor/leaflet/leaflet.css",
   "/static/vendor/leaflet/leaflet.js",
 ];

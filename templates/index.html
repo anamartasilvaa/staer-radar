@@ -6,7 +6,8 @@
   <title>STAER · Radar Modo S</title>
   <meta name="theme-color" content="#f38fb4">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/static/icons/icon-192.png">
+  <link rel="icon" href="/static/icons/icon-192.png" sizes="192x192">
+  <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
@@ -24,10 +25,7 @@
 
   <button id="toggleSide" class="btn btn-flat" title="Mostrar ou esconder a lista de voos"><svg class="i" aria-hidden="true"><use href="#i-panel-left"/></svg><span>Lista</span></button>
   <div class="logo">
-    <svg class="marca" viewBox="0 0 44 36" aria-hidden="true">
-      <path class="onda" d="M22 21 34.500 5.600M14.300 13.300A11 11 0 0 1 29.700 13.300M9.300 8.300a18 18 0 0 1 19-4.200"/>
-      <path class="nuvem" d="M10.500 33.500a7 7 0 0 1-.7-14 9 9 0 0 1 17-2.300 6.800 6.800 0 0 1 8.700 5.100 5.700 5.700 0 0 1-.9 11.200z"/>
-    </svg>
+    <svg class="marca" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="a1m" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#7a2458"/><stop offset="1" stop-color="#330c25"/></radialGradient><linearGradient id="a2m" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#ff8fbc" stop-opacity="0"/><stop offset="1" stop-color="#ff8fbc" stop-opacity=".85"/></linearGradient><clipPath id="a3m"><circle cx="32" cy="32" r="28.400"/></clipPath></defs><circle cx="32" cy="32" r="31" fill="#fff"/><circle cx="32" cy="32" r="28" fill="url(#a1m)"/><g clip-path="url(#a3m)"><path d="M32 32L32 3A29 29 0 0 1 61 32Z" fill="url(#a2m)"/><path d="M32 32H61" stroke="#ffc2da" stroke-width="1.600"/><g fill="none" stroke="#ff9cc4" stroke-width="1.2" opacity=".7"><circle cx="32" cy="32" r="10"/><circle cx="32" cy="32" r="19"/></g><path d="M2 50c3-6 10-7 14-3 3-7 14-7 17 0 4-5 12-4 14 1 4-4 11-3 14 2v14H2z" fill="#f59abd"/><path d="M2 55c4-6 11-6 14-2 4-7 14-6 17 0 4-5 11-4 14 1 4-3 9-3 13 0v10H2z" fill="#fff"/></g><path d="M0-20C1.900-20 2.900-16.600 2.900-13.400V-6.600L18.900 4.200Q20 5 20 6.300V8.300L2.900 3.400V11.600L7.400 15.200V17.800L0 15.900L-7.400 17.800V15.200L-2.900 11.600V3.400L-20 8.300V6.300Q-20 5-18.900 4.200L-2.900-6.600V-13.400C-2.900-16.600-1.900-20 0-20Z" transform="translate(33.5 28) rotate(45) scale(0.8)" fill="#fff" /></svg>
     <div>
       <h1>STAER Radar</h1>
       <small>ADS-B e Modo S em 1090 MHz</small>
@@ -58,7 +56,7 @@
   <button id="btnTheme"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span class="tx">Tema escuro</span></button>
   <button id="btnSound"><svg class="i" aria-hidden="true"><use href="#i-volume-x"/></svg><span class="tx">Som: desligado</span></button>
   <hr>
-  <button id="btnRadio" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-headphones"/></svg><span class="tx">Exemplo de rádio aeronáutico: <span class="radio-estado">desligado</span> <small>gravação de Praga, não é a tua antena</small></span></button>
+  <button id="btnRadio" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-headphones"/></svg><span class="tx">Exemplo de rádio aeronáutico: <span class="radio-estado">desligado</span> <small>gravação de Praga, não é da antena local</small></span></button>
   <a href="https://www.liveatc.net/search/?icao=lppr" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-external-link"/></svg><span class="tx">Ouvir o Porto em direto <small>abre o LiveATC.net noutro separador</small></span></a>
   <p class="menu-nota">Gravação: excertos de <a href="http://hdl.handle.net/11858/00-097C-0000-0001-CCA1-0" target="_blank" rel="noopener">Air Traffic Control Communication</a>, L. Šmídl, Univ. da Boémia Ocidental, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, cortados e com o volume ajustado.</p>
   <hr>
@@ -200,8 +198,8 @@
     <section class="tab-page" data-page="caderneta">
       <div class="cad-head">
         <div>
-          <h3>A tua caderneta de spotter</h3>
-          <p class="muted">Desbloqueia autocolantes ao observar aviões especiais. Fica guardada neste browser.</p>
+          <h3>Caderneta de spotter</h3>
+          <p class="muted">Os autocolantes desbloqueiam-se ao observar aviões especiais. Fica guardada neste browser.</p>
         </div>
         <div class="ring" id="cadRing"><span id="cadPct">0%</span></div>
       </div>
@@ -233,7 +231,7 @@
       <button class="tool" id="btnLayers" title="Escolher o mapa e o que aparece por cima dele"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><span>Camadas</span></button>
       <button class="tool" id="btnHome" title="Centrar o mapa na antena"><svg class="i" aria-hidden="true"><use href="#i-crosshair"/></svg><span>Centrar</span></button>
       <button class="tool an-tool" id="btnAntena" title="Até onde ouve a antena e os recordes dela"><svg class="i" aria-hidden="true"><use href="#i-radar"/></svg><span>Alcance</span></button><!-- ANTENA -->
-      <button class="tool" id="btnCeu" title="Olhar para o céu a partir da antena ou do sítio onde estás" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-telescope"/></svg><span>Céu</span></button><!-- CEU -->
+      <button class="tool" id="btnCeu" title="Olhar para o céu a partir da antena ou da localização atual" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-telescope"/></svg><span>Céu</span></button><!-- CEU -->
     </div>
 
     <!-- painel de camadas (abre no botão "Camadas") -->
@@ -308,7 +306,7 @@
       </select>
       <button id="rpClose" class="x" title="Sair das gravações"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
       <div class="rp-nota"><span id="rpDesde"></span>
-        <a id="rpMundo" href="https://adsb.lol/?replay" target="_blank" rel="noopener">Queres ir mais atrás? Vê na rede mundial (adsb.lol) <svg class="i" aria-hidden="true"><use href="#i-external-link"/></svg></a></div>
+        <a id="rpMundo" href="https://adsb.lol/?replay" target="_blank" rel="noopener">Gravações mais antigas na rede mundial (adsb.lol) <svg class="i" aria-hidden="true"><use href="#i-external-link"/></svg></a></div>
     </div>
 
     <div id="tourBadge" class="tour-badge hidden">Modo apresentação: <b id="tourName"></b> <button id="tourStop">Parar</button></div>

@@ -16,7 +16,7 @@ const INICIO = { az: 2.35, inc: 0.28, zoom: 1 };
 
 function criar() {
   const el = document.createElement("div"); el.className = "mini-3d";
-  el.innerHTML = `<canvas aria-label="Avião em 3D: arrasta para rodar"></canvas><span class="mini-dica">${ic("rotate-3d")} arrasta para rodar</span>`;
+  el.innerHTML = `<canvas aria-label="Avião em 3D: arrastar para rodar"></canvas><span class="mini-dica">${ic("rotate-3d")} arrastar para rodar</span>`;
   const cv = el.querySelector("canvas");
   const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
   r.setPixelRatio(Math.min(2, devicePixelRatio || 1));
