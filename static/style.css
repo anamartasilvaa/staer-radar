@@ -507,6 +507,8 @@ input[type=range]::-moz-range-thumb { width: 13px; height: 13px; border-radius: 
 /* página aberta pela app do telemóvel: só a vista 3D */
 .embed3d header, .embed3d #side, .embed3d .v3-exit, .embed3d .src-switch, .embed3d .src-info, .embed3d #toasts { display: none !important; }
 .embed3d main { top: 0; }
+.embed3d #mapWrap:not(:has(#view3d)) > * { visibility: hidden; }        /* o mapa 2D não aparece enquanto o 3D abre */
+.embed3d #mapWrap:not(:has(#view3d))::after { content: "A construir o mundo 3D…"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: var(--e3) var(--e4); border-radius: var(--r2); background: var(--panel-solid); font-weight: 600; white-space: nowrap; box-shadow: var(--shadow); }
 
 /* ------------------------------------------------------------ ecrãs mais pequenos */
 /* com um cartão aberto, a fonte dos dados chega-se para o lado, ou o cartão desce, para não ficarem por cima um do outro */

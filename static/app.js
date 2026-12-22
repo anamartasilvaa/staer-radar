@@ -231,6 +231,7 @@ async function open3D() {
     cad.unlockManual("v3d");
   } catch (e) {
     console.error(e);
+    document.documentElement.classList.remove("embed3d");        // na app, sem 3D fica o mapa 2D
     toast(`Não foi possível abrir o 3D<small>${esc(e.message || e)}</small>`, { icone: "triangle-alert", kind: "danger" });
   }
   mark3D(); refresh();

@@ -389,7 +389,9 @@
     avisar("À espera da localização. Se o browser perguntar, a opção certa é <b>Permitir</b>.");
     navigator.geolocation.getCurrentPosition(
       (p) => usarLocal(p.coords.latitude, p.coords.longitude, p.coords.accuracy),
-      (e) => avisar(e.code === 1 ? "Sem autorização para usar a localização. Muda-se no cadeado ao lado do endereço. Também dá para usar o centro do mapa."
+      (e) => avisar(e.code === 1 ? (/iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+        ? "O iPhone ou o Safari recusou a localização. Em <b>Definições &gt; Privacidade e Segurança &gt; Serviços de Localização</b>, o Safari tem de estar em <b>Ao usar a app</b>. Depois é preciso recarregar a página. Também dá para usar o centro do mapa."
+        : "Sem autorização para usar a localização. Muda-se nas permissões do site, no ícone ao lado do endereço. Também dá para usar o centro do mapa.")
         : "O browser não conseguiu obter a localização. Dá para tentar outra vez ou usar o centro do mapa."),
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
   }
